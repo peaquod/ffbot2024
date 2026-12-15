@@ -162,3 +162,10 @@ def test_points_vs_league_average():
     assert lowlights._points_vs_average(league, games, bob) == [
         '  • Points for: 129.00 (19.00 below the league avg of 148.00)',
         '  • Points against: 150.00 (2.00 above the league avg of 148.00)']
+
+
+def test_coronation_sign_off():
+    import gamedaybot.espn.history as history
+    league = make_league()
+    msg = lowlights.get_clownies(league, past=history.History(league, seasons=[], current_weeks=0))[2]
+    assert msg.endswith('People never forget.\nWear the paint with pride. 🎈')

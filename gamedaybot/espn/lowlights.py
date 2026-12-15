@@ -318,6 +318,7 @@ def coronation(league, games, past=None):
                 lines.append(f'Joins former Clown of the Year winners {listed}.')
     except Exception:
         pass
+    lines.append('People never forget.')
     lines.append('Wear the paint with pride. 🎈')
     return history._footnote('\n'.join(lines))
 
