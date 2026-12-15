@@ -1,5 +1,5 @@
-name: One-off history rebuild
-# Temporary: rebuild league history with playoff settings. Posts nothing.
+name: One-off dress rehearsal (sends nothing)
+# Temporary: dress rehearsal of tonight's posts; sends nothing. Posts nothing.
 on:
   push:
     branches: [matchup-check]
@@ -11,14 +11,16 @@ jobs:
     timeout-minutes: 20
     env:
       LEAGUE_ID: ${{ secrets.LEAGUE_ID }}
+      BOT_ID: rehearsal-not-a-bot
+      GITHUB_REPOSITORY_OVERRIDE: x
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install requests
-      - run: pip install -r requirements.txt && python tmp_check/rebuild.py
+      - run: pip install -r requirements.txt && python tmp_check/rehearsal.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tmp_check/league_history.json && git commit -m "Save rebuilt history" && git push
+          git add tmp_check/rehearsal.json && git commit -m "Save rehearsal" && git push
