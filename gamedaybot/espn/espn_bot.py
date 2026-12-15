@@ -3,6 +3,7 @@ if os.environ.get("AWS_EXECUTION_ENV") is not None:
     # For use in lambda function
     import utils.util as util
     import espn.history as history
+    import espn.lowlights as lowlights
     from chat.groupme import GroupMe
     from chat.slack import Slack
     from chat.discord import Discord
@@ -18,6 +19,7 @@ else:
     import gamedaybot.espn.functionality as espn
     import gamedaybot.espn.season_recap as recap
     import gamedaybot.espn.history as history
+    import gamedaybot.espn.lowlights as lowlights
 
 
 from espn_api.football import League
@@ -167,7 +169,7 @@ def espn_bot(function):
         broadcast_message = None
 
     # always let init and broadcast run
-    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report"] and league.scoringPeriodId > len(league.settings.matchup_periods):
+    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report", "get_clownies"] and league.scoringPeriodId > len(league.settings.matchup_periods):
         logger.info("Not in active season")
         return
 
@@ -214,6 +216,8 @@ def espn_bot(function):
         text = "🎊The Fetti Report🎊\n\nFinal " + espn.get_scoreboard_short(league, week=week)
         text = text + "\n\n" + espn.get_trophies(league, week=week)
         text = [text, _safe_history(history.get_record_alerts, league, week=week)]
+    elif function == "get_clownies":
+        text = lowlights.get_clownies(league)
     elif function == "get_history_report":
         text = _safe_history(history.get_history_report, league) or ''
     elif function == "get_record_alerts":

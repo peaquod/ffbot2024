@@ -47,6 +47,7 @@ on:
           - get_form_report
           - get_strength_of_schedule
           - get_clown_watch
+          - get_clownies
           - get_history_report
           - get_record_alerts
           - get_matchup_history
