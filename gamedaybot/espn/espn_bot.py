@@ -192,7 +192,10 @@ def espn_bot(function):
         broadcast_message = None
 
     # always let init and broadcast run
-    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report", "get_clownies"] and league.scoringPeriodId > len(league.settings.matchup_periods):
+    last_period = len(league.settings.matchup_periods)
+    after_final = league.scoringPeriodId == last_period + 1 and function == "get_final"
+    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report", "get_clownies"] and \
+            league.scoringPeriodId > last_period and not after_final:
         logger.info("Not in active season")
         return
 
@@ -216,6 +219,10 @@ def espn_bot(function):
         text = espn.get_power_rankings(league)
     elif function == "get_trophies":
         text = espn.get_trophies(league)
+    elif function in ("get_standings", "get_luck_report", "get_form_report") and \
+            league.current_week - 1 > league.settings.reg_season_count:
+        # Regular-season reports: one final edition after Week 14, then they'd only repeat.
+        logger.info("%s skipped: regular season is over", function)
     elif function == "get_standings":
         text = espn.get_standings(league, top_half_scoring)
     elif function == "get_luck_report":
@@ -238,9 +245,13 @@ def espn_bot(function):
         # slack_bot.send_message(text, file_path='/tmp/season_recap.png')
         # discord_bot.send_message(text, file_path='/tmp/season_recap.png')
     elif function == "get_final":
-        # on Tuesday we need to get the scores of last week
-        week = league.current_week - 1
-        text = "🎊The Fetti Report🎊\n\nFinal " + espn.get_scoreboard_short(league, week=week)
+        # on Tuesday we need to get the scores of last week (after the championship, the last period)
+        week = last_period if after_final else league.current_week - 1
+        text = "🎊The Fetti Report🎊\n\n"
+        champion = espn.get_champion(league, week)
+        if champion:
+            text += "🏆 YOUR %s CHAMPION: %s 🏆\n\n" % (league.year, util.owner_name(champion).upper())
+        text += "Final " + espn.get_scoreboard_short(league, week=week)
         text = text + "\n\n" + espn.get_trophies(league, week=week)
         text = [text, _safe_history(history.get_record_alerts, league, week=week)]
     elif function == "get_clownies":
