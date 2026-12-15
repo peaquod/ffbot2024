@@ -1,0 +1,174 @@
+{
+ "current_week": 15,
+ "scoringPeriodId": 15,
+ "reg_season_count": 14,
+ "playoff_team_count": 6,
+ "playoff_matchup_period_length": 1,
+ "playoff_seed_tie_rule": "TOTAL_POINTS_SCORED",
+ "matchup_periods": {
+  "14": [
+   14
+  ],
+  "15": [
+   15
+  ],
+  "16": [
+   16
+  ],
+  "17": [
+   17
+  ]
+ },
+ "standings": [
+  [
+   "Brian",
+   1,
+   100.0
+  ],
+  [
+   "Phillip",
+   2,
+   100.0
+  ],
+  [
+   "Max",
+   3,
+   100.0
+  ],
+  [
+   "Vince",
+   4,
+   100.0
+  ],
+  [
+   "Sean",
+   5,
+   100.0
+  ],
+  [
+   "Mickey",
+   6,
+   100.0
+  ],
+  [
+   "Eric",
+   7,
+   0.0
+  ],
+  [
+   "Vern",
+   8,
+   0.0
+  ],
+  [
+   "Curry Tamale",
+   9,
+   0.0
+  ],
+  [
+   "Tony",
+   10,
+   0.0
+  ],
+  [
+   "Tim",
+   11,
+   0.0
+  ],
+  [
+   "Paul",
+   12,
+   0.0
+  ]
+ ],
+ "weeks": {
+  "15": [
+   {
+    "home": "Brian",
+    "away": null,
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Vince",
+    "away": "Sean",
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Max",
+    "away": "Mickey",
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Phillip",
+    "away": null,
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Eric",
+    "away": "Vern",
+    "is_playoff": true,
+    "type": "LOSERS_CONSOLATION_LADDER"
+   },
+   {
+    "home": "Curry Tamale",
+    "away": "Tony",
+    "is_playoff": true,
+    "type": "LOSERS_CONSOLATION_LADDER"
+   },
+   {
+    "home": "Tim",
+    "away": "Paul",
+    "is_playoff": true,
+    "type": "LOSERS_CONSOLATION_LADDER"
+   }
+  ],
+  "16": [
+   {
+    "home": "Brian",
+    "away": null,
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Vince",
+    "away": "Sean",
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Max",
+    "away": "Mickey",
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Phillip",
+    "away": null,
+    "is_playoff": true,
+    "type": "WINNERS_BRACKET"
+   },
+   {
+    "home": "Eric",
+    "away": "Vern",
+    "is_playoff": true,
+    "type": "LOSERS_CONSOLATION_LADDER"
+   },
+   {
+    "home": "Curry Tamale",
+    "away": "Tony",
+    "is_playoff": true,
+    "type": "LOSERS_CONSOLATION_LADDER"
+   },
+   {
+    "home": "Tim",
+    "away": "Paul",
+    "is_playoff": true,
+    "type": "LOSERS_CONSOLATION_LADDER"
+   }
+  ]
+ }
+}
