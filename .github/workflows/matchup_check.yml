@@ -1,26 +1,21 @@
-name: One-off Clownies preview
-# Temporary: runs only on the matchup-check branch and posts nothing.
+name: One-off link check
+# Temporary: checks that the Clownies photo/video links work. Posts nothing.
 on:
   push:
     branches: [matchup-check]
 permissions:
   contents: write
 jobs:
-  preview:
+  check:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      LEAGUE_ID: ${{ secrets.LEAGUE_ID }}
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-      - run: pip install -r requirements.txt
-      - run: python tmp_check/clown_weeks.py
       - run: |
+          for f in media/clownies/2026/season_replay.mp4 media/photos/paul.jpg; do
+            curl -sSL -o /tmp/out -D - "https://cdn.jsdelivr.net/gh/peaquod/ffbot2024@master/$f" | grep -i -E "^HTTP|^content-type|^content-length" >> tmp_check/links.txt
+            echo "$f downloaded $(stat -c %s /tmp/out) bytes" >> tmp_check/links.txt
+          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tmp_check/clown_weeks.json
-          git commit -m "Save clown weeks"
-          git push
+          git add tmp_check/links.txt && git commit -m "Save link check" && git push
