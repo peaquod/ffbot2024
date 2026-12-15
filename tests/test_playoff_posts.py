@@ -31,14 +31,15 @@ def make_league(week=15, scoring_period=15):
     return league
 
 
-def test_scoreboard_splits_playoffs_and_consolation():
+def test_scoreboard_shows_only_the_playoff_bracket():
     text = espn.get_scoreboard_short(make_league(), week=15)
-    assert text == 'Score Update\n🏆 Playoffs\nCal 60.00 - 40.00 Dee\n\n🚽 Consolation\nEve 51.00 - 15.00 Fay'
+    assert text == 'Score Update\n🏆 Playoffs\nCal 60.00 - 40.00 Dee'      # consolation games aren't tracked
 
 
 def test_matchups_show_byes_and_seeds():
     text = espn.get_matchups(make_league(), week=15)
-    assert '🏆 Playoffs\nCal vs Dee\nAnn: BYE 😴\n\n🚽 Consolation\nEve vs Fay' in text
+    assert '🏆 Playoffs\nCal vs Dee\nAnn: BYE 😴\n' in text
+    assert 'Eve' not in text and 'Fay' not in text and 'Consolation' not in text
     assert 'Cal (3) vs (4) Dee' in text
     assert 'None' not in text
 
@@ -46,8 +47,9 @@ def test_matchups_show_byes_and_seeds():
 def test_trophies_ignore_byes():
     text = espn.get_trophies(make_league(), week=15)
     assert 'Ann' not in text            # 120 points on a bye isn't a real game
+    assert 'Eve' not in text and 'Fay' not in text     # consolation games aren't tracked
     assert 'None' not in text
-    assert 'Cal with 60.00 points' in text or 'Eve' in text
+    assert 'Cal with 60.00 points' in text
 
 
 def test_champion_only_in_final_week():
@@ -83,3 +85,12 @@ def test_fetti_report_after_the_championship(monkeypatch):
     sent = _run(monkeypatch, 'get_final', league)
     assert sent[0].startswith('🎊The Fetti Report🎊\n\n🏆 YOUR 2026 CHAMPION: ANN 🏆\n\nFinal Score Update\n🏆 Playoffs\nAnn 65.00 - 58.00 Cal')
     assert _run(monkeypatch, 'get_matchups', league) == []
+
+
+def test_all_time_series_only_for_the_playoff_bracket():
+    import gamedaybot.espn.history as history
+    league = make_league()
+    h = history.History(league, seasons=[{'year': 2025, 'reg_season_count': 1, 'teams': [], 'games': []}],
+                        current_weeks=0)
+    text = history.get_matchup_history(league, week=15, history=h)
+    assert 'Cal vs Dee' in text and 'Eve' not in text

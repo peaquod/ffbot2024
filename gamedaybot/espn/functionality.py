@@ -8,26 +8,26 @@ import random
 import statistics
 
 
+def _tracked(box_scores):
+    """All matchups in the regular season; only the playoff bracket in the playoffs (no consolation games)."""
+    if not any(getattr(m, 'is_playoff', False) for m in box_scores):
+        return list(box_scores)
+    return [m for m in box_scores if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']
+
+
 def _real_games(box_scores):
-    """Matchups with two teams (a playoff bye has no opponent)."""
-    return [m for m in box_scores if m.home_team and m.away_team]
+    """Tracked matchups with two teams (a playoff bye has no opponent)."""
+    return [m for m in _tracked(box_scores) if m.home_team and m.away_team]
 
 
 def _sectioned(box_scores, line, bye_line=None):
-    """
-    Lines for each matchup. In the playoffs they're split into the playoff bracket and the
-    consolation games, with byes listed under the playoffs.
-    """
+    """Lines for each matchup; in the playoffs, only the playoff bracket, with byes listed."""
     games = _real_games(box_scores)
     if not any(getattr(m, 'is_playoff', False) for m in box_scores):
         return [line(m) for m in games]
-    bracket = [m for m in box_scores if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']
-    others = [m for m in games if m not in bracket]
-    out = ['🏆 Playoffs'] + [line(m) for m in bracket if m.away_team]
+    out = ['🏆 Playoffs'] + [line(m) for m in games]
     if bye_line:
-        out += [bye_line(m) for m in bracket if not m.away_team]
-    if others:
-        out += ['', '🚽 Consolation'] + [line(m) for m in others]
+        out += [bye_line(m) for m in _tracked(box_scores) if not m.away_team]
     return out
 
 

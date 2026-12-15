@@ -508,7 +508,10 @@ def get_matchup_history(league, week=None, history=None):
         return ''
     week = week or league.current_week
     lines = ['📜 All-time series']
-    for m in league.box_scores(week=week):
+    box = league.box_scores(week=week)
+    if any(getattr(m, 'is_playoff', False) for m in box):
+        box = [m for m in box if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']   # playoff bracket only
+    for m in box:
         if not m.away_team:
             continue
         a, b = h.team_key(m.home_team), h.team_key(m.away_team)
