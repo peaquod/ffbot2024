@@ -4,6 +4,7 @@ if os.environ.get("AWS_EXECUTION_ENV") is not None:
     import utils.util as util
     import espn.history as history
     import espn.lowlights as lowlights
+    import espn.playoffs as playoffs
     from chat.groupme import GroupMe
     from chat.slack import Slack
     from chat.discord import Discord
@@ -20,6 +21,7 @@ else:
     import gamedaybot.espn.season_recap as recap
     import gamedaybot.espn.history as history
     import gamedaybot.espn.lowlights as lowlights
+    import gamedaybot.espn.playoffs as playoffs
 
 
 from espn_api.football import League
@@ -221,7 +223,11 @@ def espn_bot(function):
     elif function == "get_form_report":
         text = espn.get_form_report(league)
     elif function == "get_strength_of_schedule":
-        text = espn.get_strength_of_schedule(league)
+        # Once the regular season is over, it becomes the Strength of Playoff Schedule.
+        if league.current_week - 1 >= league.settings.reg_season_count:
+            text = playoffs.get_playoff_schedule(league)
+        else:
+            text = espn.get_strength_of_schedule(league)
     elif function == "get_clown_watch":
         text = espn.get_clown_watch(league)
     elif function == "win_matrix":
