@@ -1,0 +1,33 @@
+[
+ {
+  "function": "get_power_rankings"
+ },
+ {
+  "text": "Power Rankings (Playoff %)\n99.99[🟰 0.0%] (100.0) - Brian\n86.33[🔻 1.4%] (100.0) - Phillip\n84.08[🔻 5.8%] (100.0) - Vince\n73.88[🔻 9.9%] (100.0) - Sean\n73.08[🔻 2.7%] (100.0) - Max\n65.81[🟢 1.5%] (100.0) - Mickey\n57.05[🟢 5.6%] ( 0.0) - Eric\n54.75[🔻 7.6%] ( 0.0) - Curry Tamale\n47.78[🔻10.9%] ( 0.0) - Tony\n46.05[🔻 7.1%] ( 0.0) - Vern\n40.80[🟢18.7%] ( 0.0) - Tim\n28.82[🔻 5.1%] ( 0.0) - Paul"
+ },
+ {
+  "function": "get_strength_of_schedule"
+ },
+ {
+  "text": "🏆 Strength of Playoff Schedule\nQuarterfinals this week\n\nSean (5) vs Vince (4): 70% to win\n   Opp avg 105.3, last 3 wks 95.3\n   Title odds 30% · Next: Brian\nMax (3) vs Mickey (6): 70% to win\n   Opp avg 98.2, last 3 wks 110.8\n   Title odds 21% · Next: Phillip\nBrian (1): BYE 😴\n   Title odds 21% · Next: Vince or Sean\nPhillip (2): BYE 😴\n   Title odds 17% · Next: Max or Mickey\nVince (4) vs Sean (5): 30% to win\n   Opp avg 123.7, last 3 wks 100.1\n   Title odds 6% · Next: Brian\nMickey (6) vs Max (3): 30% to win\n   Opp avg 116.8, last 3 wks 124.7\n   Title odds 4% · Next: Phillip"
+ },
+ {
+  "function": "get_clown_watch"
+ },
+ {
+  "text": "🤡🏆 THE 2026 CLOWNIES 🏆🤡\nEnd of Regular Season Lowlight Awards\n\n💩 ROCK BOTTOM\nEric: 57.44 in Week 8\n\n🪑 BENCH WARMER\nVern: left 220.70 points on the bench\n\n🙈 WORST MANAGER\nTony: set 85.5% of their best possible lineup\n\n📉 BIGGEST DISAPPOINTMENT\nTony: 170.70 points below projections\n\n😱 PUNCHING BAG\nMickey: lost to Sean by 101.34 in Week 8\n\n💔 HEARTBREAK KID\nVern & Eric: 2 losses by less than 5 points"
+ },
+ {
+  "text": "😡 CURSED SCHEDULE\nTim: 1,588.10 points scored against them\n\n🎭 FRAUD OF THE YEAR\nBrian: +3.5 more wins than they earned\n\n🧊 ICE COLD FINISH\nCurry Tamale: 79.7 points a week over the last 4 weeks\n\n🚑 DEAD SPOT\nVern, Tony & Tim: started 4 players who scored 0 or less\n\n💀 LOSING STREAK\nPaul: lost 10 straight (Wk 1-10)"
+ },
+ {
+  "text": "👑🤡 AND NOW... 🤡👑\nYour 2026 Clown of the Season is...\n\n🤡 PAUL 🤡\n2-12 with 1,403.54 points\n\n🤡 Career clown titles: 2 (2015, 2026)\n📉 2nd-worst record in league history (worst: Tim 1-12, 2014)\n💀 10-game losing streak (record: Tim, 12)\n🪑 5 losses their own bench would have won (Wk 1, 4, 5, 6, 13)\n📜 All-time: 95-119\n\nJoins Curry Tamale (2025), Tim (2024), Max (2023).\nWear the paint with pride. 🎈"
+ },
+ {
+  "text": "📸 Your 2026 Clown of the Season: Paul 🤡",
+  "picture": "(would upload paul.jpg)"
+ },
+ {
+  "text": "🎬 Paul's 2026 season, one loss at a time:\nhttps://cdn.jsdelivr.net/gh/peaquod/ffbot2024@master/media/clownies/2026/season_replay.mp4"
+ }
+]
