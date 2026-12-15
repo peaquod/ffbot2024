@@ -1,0 +1,8 @@
+HTTP/2 200 
+content-type: video/mp4
+content-length: 4330435
+media/clownies/2026/season_replay.mp4 downloaded 4330435 bytes
+HTTP/2 200 
+content-type: image/jpeg
+content-length: 171744
+media/photos/paul.jpg downloaded 171744 bytes
