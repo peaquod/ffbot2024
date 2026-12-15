@@ -70,6 +70,8 @@ jobs:
       # Needed for private leagues and the waiver report
       SWID: ${{ secrets.SWID }}
       ESPN_S2: ${{ secrets.ESPN_S2 }}
+      # Optional: lets the bot attach photos (dev.groupme.com > Access Token)
+      GROUPME_ACCESS_TOKEN: ${{ secrets.GROUPME_ACCESS_TOKEN }}
       # Optional (Settings > Secrets and variables > Actions > Variables)
       LEAGUE_YEAR: ${{ vars.LEAGUE_YEAR }}
       START_DATE: ${{ vars.START_DATE }}

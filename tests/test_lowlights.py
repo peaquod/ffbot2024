@@ -94,3 +94,52 @@ def test_not_before_season_ends():
     league = make_league()
     league.current_week = 3
     assert lowlights.get_clownies(league) == []
+
+
+def _media_root(tmp_path, monkeypatch, name='bob'):
+    (tmp_path / 'media' / 'photos').mkdir(parents=True)
+    (tmp_path / 'media' / 'photos' / f'{name}.jpg').write_bytes(b'jpg')
+    (tmp_path / 'media' / 'clownies' / '2026').mkdir(parents=True)
+    (tmp_path / 'media' / 'clownies' / '2026' / 'season_replay.mp4').write_bytes(b'mp4')
+    monkeypatch.setattr(lowlights, 'REPO_ROOT', str(tmp_path))
+    monkeypatch.setenv('GITHUB_REPOSITORY', 'owner/repo')
+    monkeypatch.delenv('MEDIA_BASE_URL', raising=False)
+
+
+def test_clown_photo_and_video_follow_the_coronation(tmp_path, monkeypatch):
+    _media_root(tmp_path, monkeypatch)
+    import gamedaybot.espn.history as history
+    league = make_league()
+    msgs = lowlights.get_clownies(league, past=history.History(league, seasons=[], current_weeks=0))
+    assert len(msgs) == 5
+    photo, video = msgs[3], msgs[4]
+    assert photo['text'] == '📸 Your 2026 Clown of the Season: Bob 🤡'
+    assert photo['image'].endswith('media/photos/bob.jpg')
+    assert photo['link'] == 'https://cdn.jsdelivr.net/gh/owner/repo@master/media/photos/bob.jpg'
+    assert video == {'text': "🎬 Bob's 2026 season, one loss at a time:",
+                     'link': 'https://cdn.jsdelivr.net/gh/owner/repo@master/media/clownies/2026/season_replay.mp4'}
+
+
+def test_no_media_files_means_no_media_posts(tmp_path, monkeypatch):
+    _media_root(tmp_path, monkeypatch, name='someone_else')
+    (tmp_path / 'media' / 'clownies' / '2026' / 'season_replay.mp4').unlink()
+    league = make_league()
+    import gamedaybot.espn.history as history
+    assert len(lowlights.get_clownies(league, past=history.History(league, seasons=[], current_weeks=0))) == 3
+
+
+def test_send_media_with_and_without_token(monkeypatch):
+    import gamedaybot.espn.espn_bot as bot
+    calls = []
+    gm = NS(send_message=lambda t: calls.append(('text', t)),
+            upload_picture=lambda path, token: calls.append(('upload', path, token)) or 'https://i.groupme.com/x.jpg',
+            send_picture=lambda t, url: calls.append(('picture', t, url)))
+    quiet = NS(send_message=lambda t: None)
+    post = {'text': 'Clown!', 'image': '/p/bob.jpg', 'link': 'https://cdn/bob.jpg'}
+    monkeypatch.delenv('GROUPME_ACCESS_TOKEN', raising=False)
+    bot._send_media(post, gm, quiet, quiet)
+    assert calls == [('text', 'Clown!\nhttps://cdn/bob.jpg')]
+    calls.clear()
+    monkeypatch.setenv('GROUPME_ACCESS_TOKEN', 'tok')
+    bot._send_media(post, gm, quiet, quiet)
+    assert calls == [('upload', '/p/bob.jpg', 'tok'), ('picture', 'Clown!', 'https://i.groupme.com/x.jpg')]

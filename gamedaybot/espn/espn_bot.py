@@ -31,6 +31,27 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.DEBUG)
 
 
+def _send_media(post, groupme_bot, slack_bot, discord_bot):
+    """
+    Posts a photo natively in GroupMe when GROUPME_ACCESS_TOKEN is set (bots can only attach
+    images uploaded with a personal token); otherwise, and for videos, posts the text with a link.
+    """
+    text, image, link = post.get('text', ''), post.get('image'), post.get('link')
+    with_link = f"{text}\n{link}" if link else text
+    token = os.environ.get('GROUPME_ACCESS_TOKEN')
+    sent = False
+    if image and token:
+        try:
+            groupme_bot.send_picture(text, groupme_bot.upload_picture(image, token))
+            sent = True
+        except Exception:
+            logger.exception("Photo upload failed; posting a link instead")
+    if not sent:
+        groupme_bot.send_message(with_link)
+    slack_bot.send_message(with_link)
+    discord_bot.send_message(with_link)
+
+
 def _safe_history(func, *args, **kwargs):
     """Runs a league-history feature; if it fails, logs it and returns '' so the main post still goes out."""
     try:
@@ -244,11 +265,16 @@ def espn_bot(function):
 
     logger.debug(data)
     # A list means several separate posts, sent in order; empty ones are skipped.
+    # A dict is a media post: {'text': ..., 'image': local path, 'link': public URL}.
     parts = text if isinstance(text, list) else [text]
-    messages = [m for part in parts if part for m in util.str_limit_check(part, str_limit)]
-    if messages:
-        logger.debug(text)
-        for message in messages:
+    logger.debug(text)
+    for part in parts:
+        if not part:
+            continue
+        if isinstance(part, dict):
+            _send_media(part, groupme_bot, slack_bot, discord_bot)
+            continue
+        for message in util.str_limit_check(part, str_limit):
             groupme_bot.send_message(message)
             slack_bot.send_message(message)
             discord_bot.send_message(message)

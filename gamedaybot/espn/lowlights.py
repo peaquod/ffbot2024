@@ -296,6 +296,45 @@ def coronation(league, games, past=None):
     return history._footnote('\n'.join(lines))
 
 
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _slug(name):
+    return ''.join(c if c.isalnum() else '_' for c in name.strip().lower()).strip('_')
+
+
+def media_url(rel_path):
+    """
+    A public link to a file in this repo. jsDelivr serves GitHub files with proper types,
+    so videos play in the browser. Set MEDIA_BASE_URL to use another host.
+    """
+    base = os.environ.get('MEDIA_BASE_URL')
+    if not base:
+        repo = os.environ.get('GITHUB_REPOSITORY')
+        if not repo:
+            return None
+        base = f'https://cdn.jsdelivr.net/gh/{repo}@master/'
+    return base.rstrip('/') + '/' + rel_path
+
+
+def clown_media(league, team):
+    """
+    Media posts for the coronation, from files in the repo:
+      media/photos/<owner name>.jpg               (e.g. media/photos/paul.jpg)
+      media/clownies/<year>/season_replay.mp4     (the clown's season replay video)
+    """
+    name = util.owner_name(team)
+    posts = []
+    photo = f'media/photos/{_slug(name)}.jpg'
+    if os.path.exists(os.path.join(REPO_ROOT, photo)):
+        posts.append({'text': f'📸 Your {league.year} Clown of the Season: {name} 🤡',
+                      'image': os.path.join(REPO_ROOT, photo), 'link': media_url(photo)})
+    video = f'media/clownies/{league.year}/season_replay.mp4'
+    if os.path.exists(os.path.join(REPO_ROOT, video)) and media_url(video):
+        posts.append({'text': f"🎬 {name}'s {league.year} season, one loss at a time:", 'link': media_url(video)})
+    return posts
+
+
 def get_clownies(league, games=None, past=None):
     """
     The Clownies, as a list of GroupMe messages: the awards (in two posts) and the coronation.
@@ -312,4 +351,9 @@ def get_clownies(league, games=None, past=None):
     half = (len(items) + 1) // 2
     first = header + [f'{title}\n{line}\n' for title, line in items[:half]]
     second = [f'{title}\n{line}\n' for title, line in items[half:]]
-    return ['\n'.join(first).strip(), '\n'.join(second).strip(), coronation(league, games, past)]
+    messages = ['\n'.join(first).strip(), '\n'.join(second).strip(), coronation(league, games, past)]
+    try:
+        messages += clown_media(league, clown(league, games)[0])
+    except Exception:
+        pass
+    return messages
