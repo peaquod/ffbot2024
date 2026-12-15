@@ -4,6 +4,7 @@ if os.environ.get("AWS_EXECUTION_ENV") is not None:
     import utils.util as util
     import espn.history as history
     import espn.lowlights as lowlights
+    import espn.playoffs as playoffs
     from chat.groupme import GroupMe
     from chat.slack import Slack
     from chat.discord import Discord
@@ -20,6 +21,7 @@ else:
     import gamedaybot.espn.season_recap as recap
     import gamedaybot.espn.history as history
     import gamedaybot.espn.lowlights as lowlights
+    import gamedaybot.espn.playoffs as playoffs
 
 
 from espn_api.football import League
@@ -29,6 +31,27 @@ import logging
 logger = logging.getLogger(__name__)
 # logger.setLevel(logging.INFO)
 logger.setLevel(logging.DEBUG)
+
+
+def _send_media(post, groupme_bot, slack_bot, discord_bot):
+    """
+    Posts a photo natively in GroupMe when GROUPME_ACCESS_TOKEN is set (bots can only attach
+    images uploaded with a personal token); otherwise, and for videos, posts the text with a link.
+    """
+    text, image, link = post.get('text', ''), post.get('image'), post.get('link')
+    with_link = f"{text}\n{link}" if link else text
+    token = os.environ.get('GROUPME_ACCESS_TOKEN')
+    sent = False
+    if image and token:
+        try:
+            groupme_bot.send_picture(text, groupme_bot.upload_picture(image, token))
+            sent = True
+        except Exception:
+            logger.exception("Photo upload failed; posting a link instead")
+    if not sent:
+        groupme_bot.send_message(with_link)
+    slack_bot.send_message(with_link)
+    discord_bot.send_message(with_link)
 
 
 def _safe_history(func, *args, **kwargs):
@@ -169,7 +192,10 @@ def espn_bot(function):
         broadcast_message = None
 
     # always let init and broadcast run
-    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report", "get_clownies"] and league.scoringPeriodId > len(league.settings.matchup_periods):
+    last_period = len(league.settings.matchup_periods)
+    after_final = league.scoringPeriodId == last_period + 1 and function == "get_final"
+    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report", "get_clownies"] and \
+            league.scoringPeriodId > last_period and not after_final:
         logger.info("Not in active season")
         return
 
@@ -193,6 +219,10 @@ def espn_bot(function):
         text = espn.get_power_rankings(league)
     elif function == "get_trophies":
         text = espn.get_trophies(league)
+    elif function in ("get_standings", "get_luck_report", "get_form_report") and \
+            league.current_week - 1 > league.settings.reg_season_count:
+        # Regular-season reports: one final edition after Week 14, then they'd only repeat.
+        logger.info("%s skipped: regular season is over", function)
     elif function == "get_standings":
         text = espn.get_standings(league, top_half_scoring)
     elif function == "get_luck_report":
@@ -200,7 +230,11 @@ def espn_bot(function):
     elif function == "get_form_report":
         text = espn.get_form_report(league)
     elif function == "get_strength_of_schedule":
-        text = espn.get_strength_of_schedule(league)
+        # Once the regular season is over, it becomes the Strength of Playoff Schedule.
+        if league.current_week - 1 >= league.settings.reg_season_count:
+            text = playoffs.get_playoff_schedule(league)
+        else:
+            text = espn.get_strength_of_schedule(league)
     elif function == "get_clown_watch":
         text = espn.get_clown_watch(league)
     elif function == "win_matrix":
@@ -211,9 +245,13 @@ def espn_bot(function):
         # slack_bot.send_message(text, file_path='/tmp/season_recap.png')
         # discord_bot.send_message(text, file_path='/tmp/season_recap.png')
     elif function == "get_final":
-        # on Tuesday we need to get the scores of last week
-        week = league.current_week - 1
-        text = "🎊The Fetti Report🎊\n\nFinal " + espn.get_scoreboard_short(league, week=week)
+        # on Tuesday we need to get the scores of last week (after the championship, the last period)
+        week = last_period if after_final else league.current_week - 1
+        text = "🎊The Fetti Report🎊\n\n"
+        champion = espn.get_champion(league, week)
+        if champion:
+            text += "🏆 YOUR %s CHAMPION: %s 🏆\n\n" % (league.year, util.owner_name(champion).upper())
+        text += "Final " + espn.get_scoreboard_short(league, week=week)
         text = text + "\n\n" + espn.get_trophies(league, week=week)
         text = [text, _safe_history(history.get_record_alerts, league, week=week)]
     elif function == "get_clownies":
@@ -244,11 +282,16 @@ def espn_bot(function):
 
     logger.debug(data)
     # A list means several separate posts, sent in order; empty ones are skipped.
+    # A dict is a media post: {'text': ..., 'image': local path, 'link': public URL}.
     parts = text if isinstance(text, list) else [text]
-    messages = [m for part in parts if part for m in util.str_limit_check(part, str_limit)]
-    if messages:
-        logger.debug(text)
-        for message in messages:
+    logger.debug(text)
+    for part in parts:
+        if not part:
+            continue
+        if isinstance(part, dict):
+            _send_media(part, groupme_bot, slack_bot, discord_bot)
+            continue
+        for message in util.str_limit_check(part, str_limit):
             groupme_bot.send_message(message)
             slack_bot.send_message(message)
             discord_bot.send_message(message)

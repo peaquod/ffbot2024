@@ -8,6 +8,39 @@ import random
 import statistics
 
 
+def _tracked(box_scores):
+    """All matchups in the regular season; only the playoff bracket in the playoffs (no consolation games)."""
+    if not any(getattr(m, 'is_playoff', False) for m in box_scores):
+        return list(box_scores)
+    return [m for m in box_scores if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']
+
+
+def _real_games(box_scores):
+    """Tracked matchups with two teams (a playoff bye has no opponent)."""
+    return [m for m in _tracked(box_scores) if m.home_team and m.away_team]
+
+
+def _sectioned(box_scores, line, bye_line=None):
+    """Lines for each matchup; in the playoffs, only the playoff bracket, with byes listed."""
+    games = _real_games(box_scores)
+    if not any(getattr(m, 'is_playoff', False) for m in box_scores):
+        return [line(m) for m in games]
+    out = ['🏆 Playoffs'] + [line(m) for m in games]
+    if bye_line:
+        out += [bye_line(m) for m in _tracked(box_scores) if not m.away_team]
+    return out
+
+
+def get_champion(league, week):
+    """The winner of the championship game, if `week` is the final playoff week."""
+    games = [m for m in _real_games(league.box_scores(week=week))
+             if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']
+    if len(games) != 1 or week != len(league.settings.matchup_periods):
+        return None
+    m = games[0]
+    return m.home_team if m.home_score > m.away_score else m.away_team
+
+
 def get_scoreboard_short(league, week=None):
     """
     Retrieve the scoreboard for a given week of the fantasy football season.
@@ -28,9 +61,8 @@ def get_scoreboard_short(league, week=None):
 
     # Gets current week's scoreboard
     box_scores = league.box_scores(week=week)
-    score = ['%s %.2f - %.2f %s' % (util.owner_name(i.home_team), i.home_score,
-                                       i.away_score, util.owner_name(i.away_team)) for i in box_scores
-             if i.away_team]
+    score = _sectioned(box_scores, lambda i: '%s %.2f - %.2f %s' % (
+        util.owner_name(i.home_team), i.home_score, i.away_score, util.owner_name(i.away_team)))
     text = ['Score Update'] + score
     return '\n'.join(text)
 
@@ -55,9 +87,9 @@ def get_projected_scoreboard(league, week=None):
 
     # Gets current week's scoreboard projections
     box_scores = league.box_scores(week=week)
-    score = ['%s %.2f - %.2f %s' % (util.owner_name(i.home_team), get_projected_total(i.home_lineup),
-                                       get_projected_total(i.away_lineup), util.owner_name(i.away_team)) for i in box_scores
-             if i.away_team]
+    score = _sectioned(box_scores, lambda i: '%s %.2f - %.2f %s' % (
+        util.owner_name(i.home_team), get_projected_total(i.home_lineup),
+        get_projected_total(i.away_lineup), util.owner_name(i.away_team)))
     text = ['Approximate Projected Scores'] + score
     return '\n'.join(text)
 
@@ -271,11 +303,17 @@ def get_matchups(league, week=None):
     # Gets current week's Matchups
     matchups = league.box_scores(week=week)
 
-    full_names = ['%s vs %s' % (util.owner_name(i.home_team), util.owner_name(i.away_team)) for i in matchups if i.away_team]
+    full_names = _sectioned(matchups, lambda i: '%s vs %s' % (util.owner_name(i.home_team), util.owner_name(i.away_team)),
+                            lambda i: '%s: BYE 😴' % util.owner_name(i.home_team))
 
-    abbrevs = ['%s (%s-%s) vs (%s-%s) %s' % (util.owner_name(i.home_team), i.home_team.wins, i.home_team.losses,
-                                              i.away_team.wins, i.away_team.losses, util.owner_name(i.away_team)) for i in matchups
-               if i.away_team]
+    if any(getattr(i, 'is_playoff', False) for i in matchups):
+        # Playoffs: show seeds instead of regular-season records.
+        abbrevs = _sectioned(matchups, lambda i: '%s (%s) vs (%s) %s' % (
+            util.owner_name(i.home_team), i.home_team.standing, i.away_team.standing, util.owner_name(i.away_team)))
+    else:
+        abbrevs = ['%s (%s-%s) vs (%s-%s) %s' % (util.owner_name(i.home_team), i.home_team.wins, i.home_team.losses,
+                                                  i.away_team.wins, i.away_team.losses, util.owner_name(i.away_team))
+                   for i in _real_games(matchups)]
 
     text = ['SET YOUR WEEKLY PICKEMS BEFORE THE START OF THE THURSDAY NIGHT GAME \n \nMatchups'] + full_names + [''] + abbrevs
     return '\n'.join(text)
@@ -661,7 +699,7 @@ def optimal_team_scores(league, week=None, full_report=False, recap=False):
 
     if not week:
         week = league.current_week - 1
-    box_scores = league.box_scores(week=week)
+    box_scores = _real_games(league.box_scores(week=week))
     results = []
     best_scores = {}
     starter_counts = get_starter_counts(league)
@@ -730,7 +768,7 @@ def get_achievers_trophy(league, week=None, recap=False):
         A string representing the overachiever and underachiever of the league
     """
 
-    box_scores = league.box_scores(week=week)
+    box_scores = _real_games(league.box_scores(week=week))
     high_achiever_str = ['📈 Overachiever 📈']
     low_achiever_str = ['📉 Underachiever 📉']
     best_performance = -9999
@@ -771,7 +809,7 @@ def get_achievers_trophy(league, week=None, recap=False):
 
 
 def get_weekly_score_with_win_loss(league, week=None):
-    box_scores = league.box_scores(week=week)
+    box_scores = _real_games(league.box_scores(week=week))
     weekly_scores = {}
     for i in box_scores:
         if i.home_team != 0 and i.away_team != 0:
@@ -842,7 +880,7 @@ def get_trophies(league, week=None, recap=False):
     if not week:
         week = league.current_week - 1
 
-    matchups = league.box_scores(week=week)
+    matchups = _real_games(league.box_scores(week=week))
     low_score = 9999
     high_score = -1
     closest_score = 9999

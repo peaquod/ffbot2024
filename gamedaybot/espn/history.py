@@ -69,7 +69,30 @@ def season_from_league(league, weeks=None):
                 continue
             games.append({'week': w + 1, 'home': team.team_id, 'away': opponent.team_id,
                           'home_score': round(float(score), 2), 'away_score': round(float(opp_score), 2)})
-    return {'year': league.year, 'reg_season_count': reg_season, 'teams': teams, 'games': games}
+    return {'year': league.year, 'reg_season_count': reg_season, 'teams': teams, 'games': games,
+            'playoff_team_count': getattr(league.settings, 'playoff_team_count', None),
+            'playoff_matchup_period_length': getattr(league.settings, 'playoff_matchup_period_length', 1) or 1}
+
+
+def bracket_games(season):
+    """
+    The season's playoff-bracket games (no consolation games), oldest first.
+
+    Starts with the playoff seeds and follows the bracket: a playoff game between two teams
+    still alive is a bracket game, and its loser is out. Returns [] when the season's playoff
+    size isn't known.
+    """
+    n = season.get('playoff_team_count')
+    if not n:
+        return []
+    alive = {t['id'] for t in season['teams'] if 1 <= (t.get('standing') or 0) <= n}
+    out = []
+    for g in sorted((g for g in season['games'] if g['week'] > season['reg_season_count']), key=lambda g: g['week']):
+        if g['home'] in alive and g['away'] in alive:
+            out.append(g)
+            loser = g['away'] if g['home_score'] >= g['away_score'] else g['home']
+            alive.discard(loser)
+    return out
 
 
 def build_history(league_id, current_year, espn_s2=None, swid=None, log=print):
@@ -508,7 +531,10 @@ def get_matchup_history(league, week=None, history=None):
         return ''
     week = week or league.current_week
     lines = ['📜 All-time series']
-    for m in league.box_scores(week=week):
+    box = league.box_scores(week=week)
+    if any(getattr(m, 'is_playoff', False) for m in box):
+        box = [m for m in box if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']   # playoff bracket only
+    for m in box:
         if not m.away_team:
             continue
         a, b = h.team_key(m.home_team), h.team_key(m.away_team)

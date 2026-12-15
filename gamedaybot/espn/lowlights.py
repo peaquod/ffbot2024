@@ -220,6 +220,63 @@ def clown(league, games):
     return min(rows, key=lambda r: ((r[1] + 0.5 * r[3]) / (r[1] + r[2] + r[3]), r[4]))
 
 
+def clown_history(h, team, games, w, l, t):
+    """Embarrassing lines putting the clown's season in league-history context (no past glory)."""
+    key = h.team_key(team)
+    name = util.owner_name(team)
+    mine = sorted((g for g in games if g['team'] is team), key=lambda g: g['week'])
+    lines = []
+
+    clowns = h.true_clowns()
+    own = [y for y, k, *_ in clowns if k == key]
+    if own:
+        lines.append(f'🤡 Career clown titles: {len(own) + 1} ({history._years(own + [h.league.year])})')
+    elif clowns:
+        lines.append('🤡 First career clown title')
+
+    # Where this record ranks among every regular season in league history.
+    pct = (w + 0.5 * t) / max(1, w + l + t)
+    past = [(history._pct(r[2], r[3], r[4]), r[0], r[1], r[2:5]) for r in h.season_records()]
+    worse = [r for r in past if r[0] < pct]
+    if not worse:
+        lines.append(f'📉 Worst record in league history')
+    elif len(worse) <= 4:
+        worst = min(past)
+        rank = len(worse) + 1
+        suffix = {2: 'nd', 3: 'rd'}.get(rank, 'th')
+        lines.append(f'📉 {rank}{suffix}-worst record in league history '
+                     f'(worst: {h.name(worst[2])} {history._record(*worst[3])}, {history._y(worst[1])})')
+
+    # Longest losing streak this season vs the league record.
+    run = best = 0
+    for g in mine:
+        run = run + 1 if g['score'] < g['opp_score'] else 0
+        best = max(best, run)
+    _, best_l, _ = h.streaks()
+    if best >= 3 and best_l:
+        rec_key, (rec_n, rec_s, rec_e) = max(best_l.items(), key=lambda kv: kv[1][0])
+        if best > rec_n:
+            lines.append(f'💀 {best}-game losing streak: a NEW league record')
+        elif best == rec_n:
+            lines.append(f'💀 {best}-game losing streak: ties the league record')
+        else:
+            lines.append(f'💀 {best}-game losing streak (record: {h.name(rec_key)}, {rec_n})')
+
+    # Losses the bench could have won.
+    winnable = [g['week'] for g in mine if g['score'] < g['opp_score'] < g['best']]
+    if winnable:
+        lines.append(f'🪑 {len(winnable)} loss{"es" if len(winnable) != 1 else ""} their own bench would have won '
+                     f'(Wk {", ".join(str(x) for x in winnable)})')
+
+    # All-time record, only if it's a losing one: nothing but embarrassing stats here.
+    table = h.all_time()
+    aw, al, at = (table.get(key) or [0, 0, 0])[:3]
+    aw, al, at = aw + w, al + l, at + t
+    if al > aw:
+        lines.append(f'📜 All-time: {history._record(aw, al, at)}')
+    return lines
+
+
 def coronation(league, games, past=None):
     team, w, l, t, pts = clown(league, games)
     name = util.owner_name(team)
@@ -228,20 +285,54 @@ def coronation(league, games, past=None):
              f'{record} with {pts:,.2f} points', '']
     try:
         h = past or history.History(league, current_weeks=0)
-        key = h.team_key(team)
-        clowns = h.true_clowns()
-        own = [y for y, k, *_ in clowns if k == key]
-        if own:
-            lines.append(f'Clown #{len(own) + 1} for {name} (also {history._years(own)}).')
-        elif clowns:
-            lines.append(f'A first-ever clown title for {name}.')
-        recent = [(y, k) for y, k, *_ in reversed(clowns)][:3]
-        if recent:
-            lines.append('Joins ' + ', '.join(f'{h.name(k)} ({history._y(y)})' for y, k in recent) + '.')
+        if h.has_history:
+            lines += clown_history(h, team, games, w, l, t) + ['']
+            recent = [(y, k) for y, k, *_ in reversed(h.true_clowns())][:3]
+            if recent:
+                lines.append('Joins ' + ', '.join(f'{h.name(k)} ({history._y(y)})' for y, k in recent) + '.')
     except Exception:
         pass
     lines.append('Wear the paint with pride. 🎈')
-    return '\n'.join(l for l in lines if l is not None)
+    return history._footnote('\n'.join(lines))
+
+
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+
+def _slug(name):
+    return ''.join(c if c.isalnum() else '_' for c in name.strip().lower()).strip('_')
+
+
+def media_url(rel_path):
+    """
+    A public link to a file in this repo. jsDelivr serves GitHub files with proper types,
+    so videos play in the browser. Set MEDIA_BASE_URL to use another host.
+    """
+    base = os.environ.get('MEDIA_BASE_URL')
+    if not base:
+        repo = os.environ.get('GITHUB_REPOSITORY')
+        if not repo:
+            return None
+        base = f'https://cdn.jsdelivr.net/gh/{repo}@master/'
+    return base.rstrip('/') + '/' + rel_path
+
+
+def clown_media(league, team):
+    """
+    Media posts for the coronation, from files in the repo:
+      media/photos/<owner name>.jpg               (e.g. media/photos/paul.jpg)
+      media/clownies/<year>/season_replay.mp4     (the clown's season replay video)
+    """
+    name = util.owner_name(team)
+    posts = []
+    photo = f'media/photos/{_slug(name)}.jpg'
+    if os.path.exists(os.path.join(REPO_ROOT, photo)):
+        posts.append({'text': f'📸 Your {league.year} Clown of the Season: {name} 🤡',
+                      'image': os.path.join(REPO_ROOT, photo), 'link': media_url(photo)})
+    video = f'media/clownies/{league.year}/season_replay.mp4'
+    if os.path.exists(os.path.join(REPO_ROOT, video)) and media_url(video):
+        posts.append({'text': f"🎬 {name}'s {league.year} season, one loss at a time:", 'link': media_url(video)})
+    return posts
 
 
 def get_clownies(league, games=None, past=None):
@@ -260,4 +351,9 @@ def get_clownies(league, games=None, past=None):
     half = (len(items) + 1) // 2
     first = header + [f'{title}\n{line}\n' for title, line in items[:half]]
     second = [f'{title}\n{line}\n' for title, line in items[half:]]
-    return ['\n'.join(first).strip(), '\n'.join(second).strip(), coronation(league, games, past)]
+    messages = ['\n'.join(first).strip(), '\n'.join(second).strip(), coronation(league, games, past)]
+    try:
+        messages += clown_media(league, clown(league, games)[0])
+    except Exception:
+        pass
+    return messages
