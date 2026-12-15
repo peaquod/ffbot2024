@@ -27,11 +27,11 @@ def test_quarterfinals_layout_and_odds():
     text = playoffs.get_playoff_schedule(make_league(15))
     lines = text.splitlines()
     assert lines[:2] == ['🏆 Strength of Playoff Schedule', 'Quarterfinals this week']
-    assert 'Seed1 (1): BYE 😴' in lines and 'Seed2 (2): BYE 😴' in lines
-    assert any(l.startswith('Seed3 (3) vs Seed6 (6): ') for l in lines)
-    assert any(l.startswith('Seed4 (4) vs Seed5 (5): ') for l in lines)
-    assert '   Title odds' in text and 'Next: Seed4 or Seed5' in text      # seed 1 meets the 4/5 winner
-    assert lines[3].startswith('Seed1 (1)')                                # strongest team has best odds
+    assert '▶️ Seed1 (1): BYE 😴' in lines and '▶️ Seed2 (2): BYE 😴' in lines
+    assert '▶️ Seed3 (3) vs Seed6 (6)' in lines
+    assert '▶️ Seed4 (4) vs Seed5 (5)' in lines
+    assert '  • Title odds' in text and '  • Next: Seed4 or Seed5' in text      # seed 1 meets the 4/5 winner
+    assert lines[3].startswith('▶️ Seed1 (1)')                             # strongest team has best odds
     assert len(text) < 1000
 
 
@@ -40,8 +40,8 @@ def test_semifinals_use_real_results():
     league = make_league(16, [(3, 15, 80), (6, 15, 150), (4, 15, 130), (5, 15, 90)])
     text = playoffs.get_playoff_schedule(league)
     assert 'Semifinals this week' in text
-    assert any(l.startswith('Seed2 (2) vs Seed6 (6)') for l in text.splitlines())
-    assert any(l.startswith('Seed1 (1) vs Seed4 (4)') for l in text.splitlines())
+    assert '▶️ Seed2 (2) vs Seed6 (6)' in text.splitlines()
+    assert '▶️ Seed1 (1) vs Seed4 (4)' in text.splitlines()
     assert 'Seed3' not in text and 'Seed5' not in text
 
 

@@ -93,6 +93,6 @@ def test_playoff_history_only_for_the_playoff_bracket():
     h = history.History(league, seasons=[{'year': 2025, 'reg_season_count': 1, 'teams': [], 'games': []}],
                         current_weeks=0)
     text = history.get_matchup_history(league, week=15, history=h)
-    assert text.startswith('📜 Playoff history\n\nCal (3) vs Dee (4)\n  Playoffs: first playoff meeting')
-    assert 'Ann (1): BYE 😴 · no playoff games yet' in text
+    assert text.startswith('📜 Playoff history\n\n▶️ Cal (3) vs Dee (4)\n  • Playoffs: first playoff meeting')
+    assert '▶️ Ann (1): BYE 😴 · no playoff games yet' in text
     assert 'Eve' not in text and 'Fay' not in text

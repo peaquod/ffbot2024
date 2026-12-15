@@ -62,7 +62,7 @@ def test_awards_and_clown():
     games = lowlights.season_games(league)
     got = dict(lowlights.awards(league, games))
     assert got == {
-        '💩 ROCK BOTTOM': 'Dee: 15.00 in Week 1',
+        '💩 ROCK BOTTOM': 'Dee: 15.00 in Week 1, the lowest score by any team this season',
         '🪑 BENCH WARMER': 'Bob: left 44.00 points on the bench',            # 20 + 16 + 8
         '🙈 WORST MANAGER': 'Bob: set 74.8% of their best possible lineup',  # (40/60 + 41/57 + 48/56) / 3
         '📉 BIGGEST DISAPPOINTMENT': 'Dee: 24.00 points below projections',  # 96 scored vs 120 projected
@@ -85,7 +85,7 @@ def test_clownies_messages():
     msgs = lowlights.get_clownies(league, past=past)
     assert len(msgs) == 3 and all(len(m) < 1000 for m in msgs)
     assert msgs[0].startswith('🤡🏆 THE 2026 CLOWNIES 🏆🤡\nEnd of Regular Season Lowlight Awards')
-    assert '💩 ROCK BOTTOM\nDee: 15.00 in Week 1' in msgs[0]
+    assert '💩 ROCK BOTTOM\nDee: 15.00 in Week 1, the lowest score by any team this season' in msgs[0]
     assert '💀 LOSING STREAK' in msgs[1]
     assert '🤡 BOB 🤡\n0-2-1 with 129.00 points' in msgs[2]
 

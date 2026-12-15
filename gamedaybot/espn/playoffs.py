@@ -140,17 +140,18 @@ def get_playoff_schedule(league):
     if not result:
         return ''
     round_name, rows, season, recent = result
-    lines = ['🏆 Strength of Playoff Schedule', f'{round_name} this week', '']
+    lines = ['🏆 Strength of Playoff Schedule', f'{round_name} this week']
     for team, seed, opp, win, nxt, title in rows:
         name = util.owner_name(team)
         odds = '<1%' if 0 < title < 0.005 else f'{title:.0%}'
+        lines.append('')
         if opp is None:
-            lines.append(f'{name} ({seed}): BYE 😴')
+            lines.append(f'▶️ {name} ({seed}): BYE 😴')
         else:
-            lines.append(f'{name} ({seed}) vs {util.owner_name(opp)} ({opp.standing}): {win:.0%} to win')
-            lines.append(f'   Opp avg {season[opp]:.1f}, last 3 wks {recent[opp]:.1f}')
-        tail = f'   Title odds {odds}'
+            lines.append(f'▶️ {name} ({seed}) vs {util.owner_name(opp)} ({opp.standing})')
+            lines.append(f'  • {win:.0%} chance to win')
+            lines.append(f'  • Opponent avg {season[opp]:.1f} (last 3 wks {recent[opp]:.1f})')
+        lines.append(f'  • Title odds {odds}')
         if nxt != 'the title':
-            tail += f' · Next: {nxt}'
-        lines.append(tail)
+            lines.append(f'  • Next: {nxt}')
     return '\n'.join(lines)

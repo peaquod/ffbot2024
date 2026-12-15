@@ -114,7 +114,7 @@ def awards(league, games):
     low = min(games, key=lambda g: g['score'])
     lows = [g for g in games if g['score'] == low['score']]
     out.append(('💩 ROCK BOTTOM', ' & '.join(f"{util.owner_name(g['team'])}: {g['score']:.2f} in Week {g['week']}"
-                                            for g in lows)))
+                                            for g in lows) + ', the lowest score by any team this season'))
 
     # 2. Bench Warmer: most points left on the bench
     bench = {t: sum(g['best'] - g['score'] for g in gs) for t, gs in by_team.items()}
@@ -289,7 +289,9 @@ def coronation(league, games, past=None):
             lines += clown_history(h, team, games, w, l, t) + ['']
             recent = [(y, k) for y, k, *_ in reversed(h.true_clowns())][:3]
             if recent:
-                lines.append('Joins ' + ', '.join(f'{h.name(k)} ({history._y(y)})' for y, k in recent) + '.')
+                past = [f'{h.name(k)} ({history._y(y)})' for y, k in recent]
+                listed = past[0] if len(past) == 1 else ', '.join(past[:-1]) + ' and ' + past[-1]
+                lines.append(f'Joins former Clown of the Year winners {listed}.')
     except Exception:
         pass
     lines.append('Wear the paint with pride. 🎈')
