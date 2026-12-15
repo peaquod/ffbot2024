@@ -1,0 +1,26 @@
+name: One-off Clownies preview
+# Temporary: runs only on the matchup-check branch and posts nothing.
+on:
+  push:
+    branches: [matchup-check]
+permissions:
+  contents: write
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      LEAGUE_ID: ${{ secrets.LEAGUE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - run: python tmp_check/preview_clownies.py
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tmp_check/clownies.json
+          git commit -m "Save Clownies preview"
+          git push
