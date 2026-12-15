@@ -1,5 +1,5 @@
-name: One-off token check
-# Temporary: upload-only test of the GroupMe token. Posts nothing.
+name: One-off playoff layout check
+# Temporary: dump this week's playoff layout. Posts nothing.
 on:
   push:
     branches: [matchup-check]
@@ -10,15 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
-      GROUPME_ACCESS_TOKEN: ${{ secrets.GROUPME_ACCESS_TOKEN }}
+      LEAGUE_ID: ${{ secrets.LEAGUE_ID }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install requests
-      - run: python tmp_check/token_check.py
+      - run: pip install -r requirements.txt && python tmp_check/playoffs.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tmp_check/token.txt && git commit -m "Save token check" && git push
+          git add tmp_check/playoffs.json && git commit -m "Save playoff layout" && git push
