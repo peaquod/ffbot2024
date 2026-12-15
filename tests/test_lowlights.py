@@ -87,7 +87,8 @@ def test_clownies_messages():
     assert msgs[0].startswith('🤡🏆 THE 2026 CLOWNIES 🏆🤡\nEnd of Regular Season Lowlight Awards')
     assert '💩 ROCK BOTTOM\n  • Dee\n  • 15.00 in Week 1, the lowest score by any team this season' in msgs[0]
     assert '💀 LOSING STREAK' in msgs[1]
-    assert '🤡 BOB 🤡\n0-2-1 with 129.00 points' in msgs[2]
+    assert '🤡 BOB 🤡\n  • Record: 0-2-1\n  • Points for: 129.00 (' in msgs[2]
+    assert '  • Points against: 150.00 (' in msgs[2]
 
 
 def test_not_before_season_ends():
@@ -150,3 +151,14 @@ def test_media_links_pin_the_commit(tmp_path, monkeypatch):
     _media_root(tmp_path, monkeypatch)
     monkeypatch.setenv('GITHUB_SHA', 'abc123')
     assert lowlights.media_url('media/photos/bob.jpg') == 'https://cdn.jsdelivr.net/gh/owner/repo@abc123/media/photos/bob.jpg'
+
+
+def test_points_vs_league_average():
+    league = make_league()
+    games = lowlights.season_games(league)
+    bob = league.teams[1]
+    # Points for: Ann 205, Bob 129, Cal 162, Dee 96 -> avg 148.00. Points against: Ann 142, Bob 150, Cal 128, Dee 172.
+    # (Points for and against both total 592 over the league, so both averages are 148.00.)
+    assert lowlights._points_vs_average(league, games, bob) == [
+        '  • Points for: 129.00 (19.00 below the league avg of 148.00)',
+        '  • Points against: 150.00 (2.00 above the league avg of 148.00)']

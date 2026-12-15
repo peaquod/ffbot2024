@@ -277,12 +277,34 @@ def clown_history(h, team, games, w, l, t):
     return lines
 
 
+def _points_vs_average(league, games, team):
+    """Bullets comparing the team's points for and against with the league average."""
+    totals = {}
+    for g in games:
+        row = totals.setdefault(g['team'], [0.0, 0.0])
+        row[0] += g['score']
+        row[1] += g['opp_score']
+    if team not in totals or not totals:
+        return []
+    avg_for = sum(r[0] for r in totals.values()) / len(totals)
+    avg_against = sum(r[1] for r in totals.values()) / len(totals)
+    pf, pa = totals[team]
+
+    def vs(value, avg):
+        diff = value - avg
+        if abs(diff) < 0.005:
+            return 'right at the league avg'
+        return f"{abs(diff):,.2f} {'above' if diff > 0 else 'below'} the league avg of {avg:,.2f}"
+    return [f'  • Points for: {pf:,.2f} ({vs(pf, avg_for)})',
+            f'  • Points against: {pa:,.2f} ({vs(pa, avg_against)})']
+
+
 def coronation(league, games, past=None):
     team, w, l, t, pts = clown(league, games)
     name = util.owner_name(team)
     record = f'{w}-{l}' + (f'-{t}' if t else '')
     lines = ['👑🤡 AND NOW... 🤡👑', f'Your {league.year} Clown of the Year is...', '', f'🤡 {name.upper()} 🤡',
-             f'{record} with {pts:,.2f} points', '']
+             f'  • Record: {record}'] + _points_vs_average(league, games, team) + ['']
     try:
         h = past or history.History(league, current_weeks=0)
         if h.has_history:
