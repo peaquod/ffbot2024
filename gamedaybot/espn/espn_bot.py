@@ -237,6 +237,9 @@ def espn_bot(function):
             text = espn.get_strength_of_schedule(league)
     elif function == "get_clown_watch":
         text = espn.get_clown_watch(league)
+        # The Tuesday after the last regular-season week, the Clownies replace the (now certain) Clown Watch.
+        if league.current_week - 1 == league.settings.reg_season_count:
+            text = lowlights.get_clownies(league) or text
     elif function == "win_matrix":
         text = recap.win_matrix(league)
     elif function == "trophy_recap":
