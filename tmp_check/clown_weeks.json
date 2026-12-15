@@ -1,0 +1,1419 @@
+{
+ "clown": "Paul",
+ "weeks": [
+  {
+   "week": 1,
+   "opp": "Tim",
+   "score": 85.16,
+   "opp_score": 99.62,
+   "best": 104.6,
+   "projected": 108.62,
+   "starters": [
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 29.7,
+     "proj": 16.17
+    },
+    {
+     "name": "Justin Herbert",
+     "pos": "QB",
+     "pts": 13.26,
+     "proj": 18.99
+    },
+    {
+     "name": "Travis Etienne Jr.",
+     "pos": "RB",
+     "pts": 11.3,
+     "proj": 13.5
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 9.0,
+     "proj": 9.77
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 8.4,
+     "proj": 14.62
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 6.2,
+     "proj": 10.65
+    },
+    {
+     "name": "Lions D/ST",
+     "pos": "D/ST",
+     "pts": 5.0,
+     "proj": 7.31
+    },
+    {
+     "name": "Jake Ferguson",
+     "pos": "TE",
+     "pts": 1.6,
+     "proj": 7.65
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 0.7,
+     "proj": 9.96
+    }
+   ],
+   "bench": [
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 26.1
+    },
+    {
+     "name": "Michael Pittman Jr.",
+     "pos": "WR",
+     "pts": 7.3
+    },
+    {
+     "name": "Brian Thomas Jr.",
+     "pos": "WR",
+     "pts": 5.5
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Jalen Hurts",
+     "pos": "QB",
+     "pts": 24.72,
+     "proj": 21.05
+    },
+    {
+     "name": "Zay Flowers",
+     "pos": "WR",
+     "pts": 23.5,
+     "proj": 11.75
+    },
+    {
+     "name": "Trey McBride",
+     "pos": "TE",
+     "pts": 20.0,
+     "proj": 11.1
+    }
+   ]
+  },
+  {
+   "week": 2,
+   "opp": "Vern",
+   "score": 86.58,
+   "opp_score": 113.22,
+   "best": 87.48,
+   "projected": 104.85,
+   "starters": [
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 20.4,
+     "proj": 17.04
+    },
+    {
+     "name": "Jake Ferguson",
+     "pos": "TE",
+     "pts": 18.3,
+     "proj": 7.67
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 17.8,
+     "proj": 9.93
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 8.3,
+     "proj": 15.91
+    },
+    {
+     "name": "Justin Herbert",
+     "pos": "QB",
+     "pts": 7.88,
+     "proj": 19.48
+    },
+    {
+     "name": "Travis Etienne Jr.",
+     "pos": "RB",
+     "pts": 6.1,
+     "proj": 11.33
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 6.0,
+     "proj": 9.84
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 5.8,
+     "proj": 10.21
+    },
+    {
+     "name": "Lions D/ST",
+     "pos": "D/ST",
+     "pts": -4.0,
+     "proj": 3.44
+    }
+   ],
+   "bench": [
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 7.0
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 6.16
+    },
+    {
+     "name": "Brian Thomas Jr.",
+     "pos": "WR",
+     "pts": 5.5
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Jonathan Taylor",
+     "pos": "RB",
+     "pts": 27.2,
+     "proj": 16.94
+    },
+    {
+     "name": "DeVonta Smith",
+     "pos": "WR",
+     "pts": 22.7,
+     "proj": 11.31
+    },
+    {
+     "name": "Patriots D/ST",
+     "pos": "D/ST",
+     "pts": 20.0,
+     "proj": 6.64
+    }
+   ]
+  },
+  {
+   "week": 3,
+   "opp": "Max",
+   "score": 92.68,
+   "opp_score": 102.36,
+   "best": 93.28,
+   "projected": 101.22,
+   "starters": [
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 19.78,
+     "proj": 17.47
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 19.4,
+     "proj": 15.9
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 11.6,
+     "proj": 9.66
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 10.8,
+     "proj": 16.54
+    },
+    {
+     "name": "Jake Ferguson",
+     "pos": "TE",
+     "pts": 7.8,
+     "proj": 6.77
+    },
+    {
+     "name": "Lions D/ST",
+     "pos": "D/ST",
+     "pts": 7.0,
+     "proj": 6.63
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 5.9,
+     "proj": 8.39
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 5.4,
+     "proj": 10.58
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 5.0,
+     "proj": 9.28
+    }
+   ],
+   "bench": [
+    {
+     "name": "Justin Herbert",
+     "pos": "QB",
+     "pts": 12.74
+    },
+    {
+     "name": "Mike Washington Jr.",
+     "pos": "RB",
+     "pts": 11.4
+    },
+    {
+     "name": "Travis Etienne Jr.",
+     "pos": "RB",
+     "pts": 8.0
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Derrick Henry",
+     "pos": "RB",
+     "pts": 21.4,
+     "proj": 17.01
+    },
+    {
+     "name": "Christian Watson",
+     "pos": "WR",
+     "pts": 19.1,
+     "proj": 12.14
+    },
+    {
+     "name": "Josh Allen",
+     "pos": "QB",
+     "pts": 16.96,
+     "proj": 23.55
+    }
+   ]
+  },
+  {
+   "week": 4,
+   "opp": "Curry Tamale",
+   "score": 97.18,
+   "opp_score": 112.48,
+   "best": 116.28,
+   "projected": 104.54,
+   "starters": [
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 16.0,
+     "proj": 9.9
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 15.6,
+     "proj": 16.59
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 15.3,
+     "proj": 16.43
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 13.08,
+     "proj": 18.49
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 12.0,
+     "proj": 9.49
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 12.0,
+     "proj": 10.76
+    },
+    {
+     "name": "Bears D/ST",
+     "pos": "D/ST",
+     "pts": 9.0,
+     "proj": 6.37
+    },
+    {
+     "name": "Makai Lemon",
+     "pos": "WR",
+     "pts": 4.2,
+     "proj": 8.71
+    },
+    {
+     "name": "Kenyon Sadiq",
+     "pos": "TE",
+     "pts": 0.0,
+     "proj": 7.8
+    }
+   ],
+   "bench": [
+    {
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "pts": 20.3
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 12.4
+    },
+    {
+     "name": "Brian Thomas Jr.",
+     "pos": "WR",
+     "pts": 8.7
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Malik Nabers",
+     "pos": "WR",
+     "pts": 20.2,
+     "proj": 11.4
+    },
+    {
+     "name": "Quinshon Judkins",
+     "pos": "RB",
+     "pts": 18.6,
+     "proj": 11.42
+    },
+    {
+     "name": "George Kittle",
+     "pos": "TE",
+     "pts": 15.0,
+     "proj": 11.3
+    }
+   ]
+  },
+  {
+   "week": 5,
+   "opp": "Tony",
+   "score": 93.04,
+   "opp_score": 99.36,
+   "best": 100.44,
+   "projected": 102.24,
+   "starters": [
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 22.3,
+     "proj": 14.68
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 21.74,
+     "proj": 18.87
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 17.0,
+     "proj": 8.99
+    },
+    {
+     "name": "Browns D/ST",
+     "pos": "D/ST",
+     "pts": 11.0,
+     "proj": 5.69
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 9.2,
+     "proj": 15.68
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 5.2,
+     "proj": 12.45
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 3.8,
+     "proj": 9.15
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 3.5,
+     "proj": 9.18
+    },
+    {
+     "name": "Kenyon Sadiq",
+     "pos": "TE",
+     "pts": -0.7,
+     "proj": 7.55
+    }
+   ],
+   "bench": [
+    {
+     "name": "Makai Lemon",
+     "pos": "WR",
+     "pts": 6.8
+    },
+    {
+     "name": "Jake Ferguson",
+     "pos": "TE",
+     "pts": 3.4
+    },
+    {
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "pts": 1.6
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Kyler Murray",
+     "pos": "QB",
+     "pts": 18.26,
+     "proj": 17.91
+    },
+    {
+     "name": "Sam LaPorta",
+     "pos": "TE",
+     "pts": 17.3,
+     "proj": 10.72
+    },
+    {
+     "name": "Justin Jefferson",
+     "pos": "WR",
+     "pts": 15.8,
+     "proj": 15.53
+    }
+   ]
+  },
+  {
+   "week": 6,
+   "opp": "Brian",
+   "score": 94.24,
+   "opp_score": 110.84,
+   "best": 110.94,
+   "projected": 103.02,
+   "starters": [
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 27.34,
+     "proj": 17.66
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 22.8,
+     "proj": 18.53
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 13.8,
+     "proj": 16.96
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 11.0,
+     "proj": 8.34
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 7.6,
+     "proj": 13.34
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 5.4,
+     "proj": 8.75
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 4.4,
+     "proj": 7.38
+    },
+    {
+     "name": "Giants D/ST",
+     "pos": "D/ST",
+     "pts": 1.0,
+     "proj": 5.29
+    },
+    {
+     "name": "Mark Andrews",
+     "pos": "TE",
+     "pts": 0.9,
+     "proj": 6.77
+    }
+   ],
+   "bench": [
+    {
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "pts": 13.9
+    },
+    {
+     "name": "Browns D/ST",
+     "pos": "D/ST",
+     "pts": 10.0
+    },
+    {
+     "name": "Mike Washington Jr.",
+     "pos": "RB",
+     "pts": 5.5
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "D'Andre Swift",
+     "pos": "RB",
+     "pts": 21.0,
+     "proj": 13.81
+    },
+    {
+     "name": "Jordan Love",
+     "pos": "QB",
+     "pts": 20.24,
+     "proj": 20.9
+    },
+    {
+     "name": "Jaxon Smith-Njigba",
+     "pos": "WR",
+     "pts": 19.4,
+     "proj": 16.22
+    }
+   ]
+  },
+  {
+   "week": 7,
+   "opp": "Sean",
+   "score": 109.5,
+   "opp_score": 122.72,
+   "best": 111.7,
+   "projected": 102.21,
+   "starters": [
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 35.0,
+     "proj": 12.92
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 17.6,
+     "proj": 15.16
+    },
+    {
+     "name": "Kyler Murray",
+     "pos": "QB",
+     "pts": 13.9,
+     "proj": 18.0
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 11.0,
+     "proj": 11.26
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 8.9,
+     "proj": 8.54
+    },
+    {
+     "name": "J.K. Dobbins",
+     "pos": "RB",
+     "pts": 8.3,
+     "proj": 12.73
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 6.8,
+     "proj": 8.93
+    },
+    {
+     "name": "Browns D/ST",
+     "pos": "D/ST",
+     "pts": 5.0,
+     "proj": 6.31
+    },
+    {
+     "name": "Pat Freiermuth",
+     "pos": "TE",
+     "pts": 3.0,
+     "proj": 8.36
+    }
+   ],
+   "bench": [
+    {
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "pts": 9.7
+    },
+    {
+     "name": "Mark Andrews",
+     "pos": "TE",
+     "pts": 3.8
+    },
+    {
+     "name": "Mike Washington Jr.",
+     "pos": "RB",
+     "pts": 2.7
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Tee Higgins",
+     "pos": "WR",
+     "pts": 23.8,
+     "proj": 11.62
+    },
+    {
+     "name": "Bucky Irving",
+     "pos": "RB",
+     "pts": 23.5,
+     "proj": 12.81
+    },
+    {
+     "name": "C.J. Stroud",
+     "pos": "QB",
+     "pts": 16.52,
+     "proj": 19.5
+    }
+   ]
+  },
+  {
+   "week": 8,
+   "opp": "Phillip",
+   "score": 99.5,
+   "opp_score": 119.4,
+   "best": 105.9,
+   "projected": 104.42,
+   "starters": [
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 27.2,
+     "proj": 13.84
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 19.4,
+     "proj": 20.33
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 17.1,
+     "proj": 17.91
+    },
+    {
+     "name": "Keenan Allen",
+     "pos": "WR",
+     "pts": 10.2,
+     "proj": 6.96
+    },
+    {
+     "name": "Khalil Shakir",
+     "pos": "WR",
+     "pts": 8.9,
+     "proj": 7.61
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 8.8,
+     "proj": 14.63
+    },
+    {
+     "name": "Trey Smack",
+     "pos": "K",
+     "pts": 3.0,
+     "proj": 9.14
+    },
+    {
+     "name": "Mark Andrews",
+     "pos": "TE",
+     "pts": 2.9,
+     "proj": 7.75
+    },
+    {
+     "name": "Browns D/ST",
+     "pos": "D/ST",
+     "pts": 2.0,
+     "proj": 6.25
+    }
+   ],
+   "bench": [
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 13.4
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 10.7
+    },
+    {
+     "name": "Mike Washington Jr.",
+     "pos": "RB",
+     "pts": 8.3
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Bhayshul Tuten",
+     "pos": "RB",
+     "pts": 28.9,
+     "proj": 13.42
+    },
+    {
+     "name": "Jahmyr Gibbs",
+     "pos": "RB",
+     "pts": 23.8,
+     "proj": 22.34
+    },
+    {
+     "name": "Josh Jacobs",
+     "pos": "RB",
+     "pts": 20.2,
+     "proj": 13.62
+    }
+   ]
+  },
+  {
+   "week": 9,
+   "opp": "Eric",
+   "score": 79.48,
+   "opp_score": 96.5,
+   "best": 92.68,
+   "projected": 98.11,
+   "starters": [
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 17.0,
+     "proj": 9.84
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 16.7,
+     "proj": 17.53
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 13.58,
+     "proj": 20.06
+    },
+    {
+     "name": "Caleb Douglas",
+     "pos": "WR",
+     "pts": 10.0,
+     "proj": 7.95
+    },
+    {
+     "name": "Browns D/ST",
+     "pos": "D/ST",
+     "pts": 8.0,
+     "proj": 6.13
+    },
+    {
+     "name": "Keenan Allen",
+     "pos": "WR",
+     "pts": 4.6,
+     "proj": 7.86
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 4.5,
+     "proj": 12.5
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 2.7,
+     "proj": 9.21
+    },
+    {
+     "name": "Greg Dulcich",
+     "pos": "TE",
+     "pts": 2.4,
+     "proj": 7.03
+    }
+   ],
+   "bench": [
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 14.0
+    },
+    {
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "pts": 6.4
+    },
+    {
+     "name": "J.K. Dobbins",
+     "pos": "RB",
+     "pts": 2.7
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Christian McCaffrey",
+     "pos": "RB",
+     "pts": 21.7,
+     "proj": 19.61
+    },
+    {
+     "name": "Jonah Coleman",
+     "pos": "RB",
+     "pts": 16.8,
+     "proj": 13.07
+    },
+    {
+     "name": "Chris Olave",
+     "pos": "WR",
+     "pts": 13.3,
+     "proj": 11.21
+    }
+   ]
+  },
+  {
+   "week": 10,
+   "opp": "Vince",
+   "score": 117.18,
+   "opp_score": 130.06,
+   "best": 129.38,
+   "projected": 104.48,
+   "starters": [
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 26.78,
+     "proj": 21.47
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 21.7,
+     "proj": 19.71
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 19.9,
+     "proj": 12.48
+    },
+    {
+     "name": "Colts D/ST",
+     "pos": "D/ST",
+     "pts": 14.0,
+     "proj": 6.33
+    },
+    {
+     "name": "Keenan Allen",
+     "pos": "WR",
+     "pts": 8.6,
+     "proj": 7.11
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 8.4,
+     "proj": 11.49
+    },
+    {
+     "name": "Adonai Mitchell",
+     "pos": "WR",
+     "pts": 7.4,
+     "proj": 8.89
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 7.0,
+     "proj": 10.02
+    },
+    {
+     "name": "Darren Waller",
+     "pos": "TE",
+     "pts": 3.4,
+     "proj": 6.98
+    }
+   ],
+   "bench": [
+    {
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "pts": 14.9
+    },
+    {
+     "name": "Caleb Douglas",
+     "pos": "WR",
+     "pts": 8.6
+    },
+    {
+     "name": "Brenton Strange",
+     "pos": "TE",
+     "pts": 7.9
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Chase Brown",
+     "pos": "RB",
+     "pts": 24.3,
+     "proj": 11.11
+    },
+    {
+     "name": "Isaiah Likely",
+     "pos": "TE",
+     "pts": 23.2,
+     "proj": 9.78
+    },
+    {
+     "name": "Matthew Stafford",
+     "pos": "QB",
+     "pts": 19.76,
+     "proj": 16.98
+    }
+   ]
+  },
+  {
+   "week": 11,
+   "opp": "Mickey",
+   "score": 99.14,
+   "opp_score": 58.46,
+   "best": 99.14,
+   "projected": 115.42,
+   "starters": [
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 25.4,
+     "proj": 11.93
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 16.2,
+     "proj": 20.18
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 12.74,
+     "proj": 19.49
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 11.0,
+     "proj": 19.06
+    },
+    {
+     "name": "Chiefs D/ST",
+     "pos": "D/ST",
+     "pts": 8.0,
+     "proj": 7.01
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 7.6,
+     "proj": 10.34
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 6.5,
+     "proj": 9.74
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 6.0,
+     "proj": 10.65
+    },
+    {
+     "name": "Darren Waller",
+     "pos": "TE",
+     "pts": 5.7,
+     "proj": 7.02
+    }
+   ],
+   "bench": [
+    {
+     "name": "Alvin Kamara",
+     "pos": "RB",
+     "pts": 6.7
+    },
+    {
+     "name": "Keenan Allen",
+     "pos": "WR",
+     "pts": 5.3
+    },
+    {
+     "name": "Caleb Douglas",
+     "pos": "WR",
+     "pts": 4.0
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Travis Kelce",
+     "pos": "TE",
+     "pts": 22.4,
+     "proj": 9.49
+    },
+    {
+     "name": "Bryce Young",
+     "pos": "QB",
+     "pts": 15.96,
+     "proj": 17.37
+    },
+    {
+     "name": "Kimani Vidal",
+     "pos": "RB",
+     "pts": 6.4,
+     "proj": 6.15
+    }
+   ]
+  },
+  {
+   "week": 12,
+   "opp": "Tim",
+   "score": 125.22,
+   "opp_score": 96.92,
+   "best": 133.42,
+   "projected": 103.8,
+   "starters": [
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 23.7,
+     "proj": 9.0
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 19.0,
+     "proj": 13.54
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 17.0,
+     "proj": 9.76
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 16.42,
+     "proj": 23.26
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 12.3,
+     "proj": 13.68
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 11.7,
+     "proj": 12.81
+    },
+    {
+     "name": "Browns D/ST",
+     "pos": "D/ST",
+     "pts": 9.0,
+     "proj": 6.48
+    },
+    {
+     "name": "Brenton Strange",
+     "pos": "TE",
+     "pts": 8.3,
+     "proj": 7.54
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 7.8,
+     "proj": 7.73
+    }
+   ],
+   "bench": [
+    {
+     "name": "Adonai Mitchell",
+     "pos": "WR",
+     "pts": 14.0
+    },
+    {
+     "name": "Chiefs D/ST",
+     "pos": "D/ST",
+     "pts": 11.0
+    },
+    {
+     "name": "Caleb Douglas",
+     "pos": "WR",
+     "pts": 6.4
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Chris Rodriguez Jr.",
+     "pos": "RB",
+     "pts": 21.8,
+     "proj": 15.25
+    },
+    {
+     "name": "Zay Flowers",
+     "pos": "WR",
+     "pts": 19.5,
+     "proj": 11.58
+    },
+    {
+     "name": "Trey McBride",
+     "pos": "TE",
+     "pts": 15.7,
+     "proj": 11.09
+    }
+   ]
+  },
+  {
+   "week": 13,
+   "opp": "Vern",
+   "score": 96.46,
+   "opp_score": 104.46,
+   "best": 107.76,
+   "projected": 96.65,
+   "starters": [
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 27.4,
+     "proj": 9.29
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 13.3,
+     "proj": 17.58
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 11.2,
+     "proj": 15.42
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 10.56,
+     "proj": 17.18
+    },
+    {
+     "name": "Caleb Douglas",
+     "pos": "WR",
+     "pts": 9.0,
+     "proj": 7.83
+    },
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 8.1,
+     "proj": 7.61
+    },
+    {
+     "name": "Eagles D/ST",
+     "pos": "D/ST",
+     "pts": 8.0,
+     "proj": 6.86
+    },
+    {
+     "name": "Kyle Pitts Sr.",
+     "pos": "TE",
+     "pts": 5.9,
+     "proj": 6.82
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 3.0,
+     "proj": 8.06
+    }
+   ],
+   "bench": [
+    {
+     "name": "Keenan Allen",
+     "pos": "WR",
+     "pts": 19.4
+    },
+    {
+     "name": "Chiefs D/ST",
+     "pos": "D/ST",
+     "pts": 8.0
+    },
+    {
+     "name": "Michael Pittman Jr.",
+     "pos": "WR",
+     "pts": 3.9
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Caleb Williams",
+     "pos": "QB",
+     "pts": 21.16,
+     "proj": 14.36
+    },
+    {
+     "name": "Khalil Shakir",
+     "pos": "WR",
+     "pts": 17.5,
+     "proj": 8.65
+    },
+    {
+     "name": "Chad Ryland",
+     "pos": "K",
+     "pts": 16.0,
+     "proj": 7.05
+    }
+   ]
+  },
+  {
+   "week": 14,
+   "opp": "Max",
+   "score": 128.18,
+   "opp_score": 155.44,
+   "best": 128.18,
+   "projected": 106.18,
+   "starters": [
+    {
+     "name": "Bryce Young",
+     "pos": "QB",
+     "pts": 28.18,
+     "proj": 17.68
+    },
+    {
+     "name": "James Cook III",
+     "pos": "RB",
+     "pts": 25.2,
+     "proj": 16.88
+    },
+    {
+     "name": "Tony Pollard",
+     "pos": "RB",
+     "pts": 22.3,
+     "proj": 15.45
+    },
+    {
+     "name": "Ka'imi Fairbairn",
+     "pos": "K",
+     "pts": 15.0,
+     "proj": 10.09
+    },
+    {
+     "name": "Caleb Douglas",
+     "pos": "WR",
+     "pts": 10.9,
+     "proj": 8.5
+    },
+    {
+     "name": "Ashton Jeanty",
+     "pos": "RB",
+     "pts": 10.5,
+     "proj": 14.49
+    },
+    {
+     "name": "Rome Odunze",
+     "pos": "WR",
+     "pts": 8.3,
+     "proj": 11.1
+    },
+    {
+     "name": "Kyle Pitts Sr.",
+     "pos": "TE",
+     "pts": 4.8,
+     "proj": 5.53
+    },
+    {
+     "name": "Panthers D/ST",
+     "pos": "D/ST",
+     "pts": 3.0,
+     "proj": 6.46
+    }
+   ],
+   "bench": [
+    {
+     "name": "Jaylen Waddle",
+     "pos": "WR",
+     "pts": 7.7
+    },
+    {
+     "name": "Trevor Lawrence",
+     "pos": "QB",
+     "pts": 7.2
+    },
+    {
+     "name": "Keenan Allen",
+     "pos": "WR",
+     "pts": 4.4
+    }
+   ],
+   "opp_starters": [
+    {
+     "name": "Chuba Hubbard",
+     "pos": "RB",
+     "pts": 38.5,
+     "proj": 21.13
+    },
+    {
+     "name": "Josh Allen",
+     "pos": "QB",
+     "pts": 35.14,
+     "proj": 19.26
+    },
+    {
+     "name": "Jameson Williams",
+     "pos": "WR",
+     "pts": 28.5,
+     "proj": 12.49
+    }
+   ]
+  }
+ ]
+}
