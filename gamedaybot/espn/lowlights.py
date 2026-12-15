@@ -281,12 +281,14 @@ def coronation(league, games, past=None):
     team, w, l, t, pts = clown(league, games)
     name = util.owner_name(team)
     record = f'{w}-{l}' + (f'-{t}' if t else '')
-    lines = ['👑🤡 AND NOW... 🤡👑', f'Your {league.year} Clown of the Season is...', '', f'🤡 {name.upper()} 🤡',
+    lines = ['👑🤡 AND NOW... 🤡👑', f'Your {league.year} Clown of the Year is...', '', f'🤡 {name.upper()} 🤡',
              f'{record} with {pts:,.2f} points', '']
     try:
         h = past or history.History(league, current_weeks=0)
         if h.has_history:
-            lines += clown_history(h, team, games, w, l, t) + ['']
+            stats = clown_history(h, team, games, w, l, t)
+            if stats:
+                lines += ['📊 By the numbers'] + [f'  • {x}' for x in stats] + ['']
             recent = [(y, k) for y, k, *_ in reversed(h.true_clowns())][:3]
             if recent:
                 past = [f'{h.name(k)} ({history._y(y)})' for y, k in recent]
@@ -315,7 +317,8 @@ def media_url(rel_path):
         repo = os.environ.get('GITHUB_REPOSITORY')
         if not repo:
             return None
-        base = f'https://cdn.jsdelivr.net/gh/{repo}@master/'
+        # Pin to the exact commit being run (GITHUB_SHA), so a cached old copy is never served.
+        base = f"https://cdn.jsdelivr.net/gh/{repo}@{os.environ.get('GITHUB_SHA') or 'master'}/"
     return base.rstrip('/') + '/' + rel_path
 
 
@@ -323,18 +326,26 @@ def clown_media(league, team):
     """
     Media posts for the coronation, from files in the repo:
       media/photos/<owner name>.jpg               (e.g. media/photos/paul.jpg)
-      media/clownies/<year>/season_replay.mp4     (the clown's season replay video)
+      media/clownies/<year>/clown_of_the_year.mp4 (the clown's season replay video)
     """
     name = util.owner_name(team)
     posts = []
     photo = f'media/photos/{_slug(name)}.jpg'
     if os.path.exists(os.path.join(REPO_ROOT, photo)):
-        posts.append({'text': f'📸 Your {league.year} Clown of the Season: {name} 🤡',
+        posts.append({'text': f'📸 Your {league.year} Clown of the Year: {name} 🤡',
                       'image': os.path.join(REPO_ROOT, photo), 'link': media_url(photo)})
-    video = f'media/clownies/{league.year}/season_replay.mp4'
+    video = f'media/clownies/{league.year}/clown_of_the_year.mp4'
     if os.path.exists(os.path.join(REPO_ROOT, video)) and media_url(video):
         posts.append({'text': f"🎬 {name}'s {league.year} season, one loss at a time:", 'link': media_url(video)})
     return posts
+
+
+def _award_block(title, line):
+    """An award as a header and bullets: who won it, then what they did."""
+    who, _, what = line.partition(': ')
+    if not what:
+        return f'{title}\n  • {line}\n'
+    return f'{title}\n  • {who}\n  • {what[0].upper() + what[1:]}\n'
 
 
 def get_clownies(league, games=None, past=None):
@@ -351,8 +362,8 @@ def get_clownies(league, games=None, past=None):
     items = awards(league, games)
     header = [f'🤡🏆 THE {league.year} CLOWNIES 🏆🤡', 'End of Regular Season Lowlight Awards', '']
     half = (len(items) + 1) // 2
-    first = header + [f'{title}\n{line}\n' for title, line in items[:half]]
-    second = [f'{title}\n{line}\n' for title, line in items[half:]]
+    first = header + [_award_block(title, line) for title, line in items[:half]]
+    second = [_award_block(title, line) for title, line in items[half:]]
     messages = ['\n'.join(first).strip(), '\n'.join(second).strip(), coronation(league, games, past)]
     try:
         messages += clown_media(league, clown(league, games)[0])

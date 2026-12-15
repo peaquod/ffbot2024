@@ -85,7 +85,7 @@ def test_clownies_messages():
     msgs = lowlights.get_clownies(league, past=past)
     assert len(msgs) == 3 and all(len(m) < 1000 for m in msgs)
     assert msgs[0].startswith('🤡🏆 THE 2026 CLOWNIES 🏆🤡\nEnd of Regular Season Lowlight Awards')
-    assert '💩 ROCK BOTTOM\nDee: 15.00 in Week 1, the lowest score by any team this season' in msgs[0]
+    assert '💩 ROCK BOTTOM\n  • Dee\n  • 15.00 in Week 1, the lowest score by any team this season' in msgs[0]
     assert '💀 LOSING STREAK' in msgs[1]
     assert '🤡 BOB 🤡\n0-2-1 with 129.00 points' in msgs[2]
 
@@ -100,10 +100,11 @@ def _media_root(tmp_path, monkeypatch, name='bob'):
     (tmp_path / 'media' / 'photos').mkdir(parents=True)
     (tmp_path / 'media' / 'photos' / f'{name}.jpg').write_bytes(b'jpg')
     (tmp_path / 'media' / 'clownies' / '2026').mkdir(parents=True)
-    (tmp_path / 'media' / 'clownies' / '2026' / 'season_replay.mp4').write_bytes(b'mp4')
+    (tmp_path / 'media' / 'clownies' / '2026' / 'clown_of_the_year.mp4').write_bytes(b'mp4')
     monkeypatch.setattr(lowlights, 'REPO_ROOT', str(tmp_path))
     monkeypatch.setenv('GITHUB_REPOSITORY', 'owner/repo')
     monkeypatch.delenv('MEDIA_BASE_URL', raising=False)
+    monkeypatch.delenv('GITHUB_SHA', raising=False)
 
 
 def test_clown_photo_and_video_follow_the_coronation(tmp_path, monkeypatch):
@@ -113,16 +114,16 @@ def test_clown_photo_and_video_follow_the_coronation(tmp_path, monkeypatch):
     msgs = lowlights.get_clownies(league, past=history.History(league, seasons=[], current_weeks=0))
     assert len(msgs) == 5
     photo, video = msgs[3], msgs[4]
-    assert photo['text'] == '📸 Your 2026 Clown of the Season: Bob 🤡'
+    assert photo['text'] == '📸 Your 2026 Clown of the Year: Bob 🤡'
     assert photo['image'].endswith('media/photos/bob.jpg')
     assert photo['link'] == 'https://cdn.jsdelivr.net/gh/owner/repo@master/media/photos/bob.jpg'
     assert video == {'text': "🎬 Bob's 2026 season, one loss at a time:",
-                     'link': 'https://cdn.jsdelivr.net/gh/owner/repo@master/media/clownies/2026/season_replay.mp4'}
+                     'link': 'https://cdn.jsdelivr.net/gh/owner/repo@master/media/clownies/2026/clown_of_the_year.mp4'}
 
 
 def test_no_media_files_means_no_media_posts(tmp_path, monkeypatch):
     _media_root(tmp_path, monkeypatch, name='someone_else')
-    (tmp_path / 'media' / 'clownies' / '2026' / 'season_replay.mp4').unlink()
+    (tmp_path / 'media' / 'clownies' / '2026' / 'clown_of_the_year.mp4').unlink()
     league = make_league()
     import gamedaybot.espn.history as history
     assert len(lowlights.get_clownies(league, past=history.History(league, seasons=[], current_weeks=0))) == 3
@@ -143,3 +144,9 @@ def test_send_media_with_and_without_token(monkeypatch):
     monkeypatch.setenv('GROUPME_ACCESS_TOKEN', 'tok')
     bot._send_media(post, gm, quiet, quiet)
     assert calls == [('upload', '/p/bob.jpg', 'tok'), ('picture', 'Clown!', 'https://i.groupme.com/x.jpg')]
+
+
+def test_media_links_pin_the_commit(tmp_path, monkeypatch):
+    _media_root(tmp_path, monkeypatch)
+    monkeypatch.setenv('GITHUB_SHA', 'abc123')
+    assert lowlights.media_url('media/photos/bob.jpg') == 'https://cdn.jsdelivr.net/gh/owner/repo@abc123/media/photos/bob.jpg'
