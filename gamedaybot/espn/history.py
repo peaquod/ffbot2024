@@ -83,15 +83,29 @@ def bracket_games(season):
     size isn't known.
     """
     n = season.get('playoff_team_count')
-    if not n:
-        return []
+    if n:
+        return _follow_bracket(season, n)
+    # Older saved seasons don't record the playoff size: use the size that gives a clean
+    # single-elimination bracket (n - 1 games) ending with ESPN's champion.
+    champ = {t['id'] for t in season['teams'] if t.get('final_standing') == 1}
+    for n in (6, 4, 8, 2, 10, 12):
+        games = _follow_bracket(season, n)
+        if len(games) == n - 1 and games and _winner(games[-1]) in champ:
+            return games
+    return []
+
+
+def _winner(g):
+    return g['home'] if g['home_score'] >= g['away_score'] else g['away']
+
+
+def _follow_bracket(season, n):
     alive = {t['id'] for t in season['teams'] if 1 <= (t.get('standing') or 0) <= n}
     out = []
     for g in sorted((g for g in season['games'] if g['week'] > season['reg_season_count']), key=lambda g: g['week']):
         if g['home'] in alive and g['away'] in alive:
             out.append(g)
-            loser = g['away'] if g['home_score'] >= g['away_score'] else g['home']
-            alive.discard(loser)
+            alive.discard(g['away'] if _winner(g) == g['home'] else g['home'])
     return out
 
 
@@ -199,6 +213,19 @@ class History:
                 self.games.append((season['year'], g['week'], keys[g['home']], g['home_score'],
                                    keys[g['away']], g['away_score']))
 
+        # Playoff-bracket games, oldest first: (year, week, key_a, score_a, key_b, score_b)
+        self.playoff_games = []
+        seasons = [(s, {t['id']: self.who.key(t) for t in s['teams']}) for s in self.past]
+        done = league.current_week - 1
+        if done > league.settings.reg_season_count and hasattr(league.teams[0], 'schedule'):
+            cur = season_from_league(league, weeks=done)
+            seasons.append((cur, {t['id']: f"cur:{t['id']}" for t in cur['teams']}))
+        for season, keys in seasons:
+            for g in bracket_games(season):
+                if g['home'] in keys and g['away'] in keys:
+                    self.playoff_games.append((season['year'], g['week'], keys[g['home']], g['home_score'],
+                                               keys[g['away']], g['away_score']))
+
     @property
     def has_history(self):
         return bool(self.past)
@@ -289,6 +316,24 @@ class History:
             else:
                 ties += 1
         return wa, wb, ties
+
+    def playoff_record(self, key):
+        """(wins, losses) in playoff-bracket games."""
+        w = l = 0
+        for _, _, a, sa, b, sb in self.playoff_games:
+            if key in (a, b):
+                mine, theirs = (sa, sb) if a == key else (sb, sa)
+                w += mine >= theirs
+                l += mine < theirs
+        return w, l
+
+    def playoff_meetings(self, key_a, key_b):
+        """[(year, winner key)] for every playoff-bracket game between the two."""
+        out = []
+        for y, _, a, sa, b, sb in self.playoff_games:
+            if {a, b} == {key_a, key_b}:
+                out.append((y, a if sa >= sb else b))
+        return out
 
     def team_scores(self, games=None):
         """[(score, key, opponent key, opponent score, year, week)] for every team-game."""
@@ -505,6 +550,16 @@ def random_facts(h):
         top_pts = max(seasons, key=lambda r: r[5])
         facts.append(f'Most points in a season: {h.name(top_pts[1])} with {top_pts[5]:,.1f} in {_y(top_pts[0])}.')
 
+    # Playoff facts.
+    pr = {k: h.playoff_record(k) for k in current_keys}
+    played = {k: v for k, v in pr.items() if sum(v)}
+    if played:
+        most = max(played.items(), key=lambda kv: kv[1][0])
+        facts.append(f'{h.name(most[0])} has the most playoff wins in league history: {most[1][0]}.')
+        never = sorted(h.name(k) for k, (w, l) in played.items() if w == 0)
+        if never:
+            facts.append(f'Still looking for a first playoff win: {", ".join(never)}.')
+
     # Lopsided rivalries among current teams.
     current = [h.team_key(t) for t in h.league.teams]
     for i, a in enumerate(current):
@@ -530,10 +585,12 @@ def get_matchup_history(league, week=None, history=None):
     if not h.has_history:
         return ''
     week = week or league.current_week
-    lines = ['📜 All-time series']
     box = league.box_scores(week=week)
     if any(getattr(m, 'is_playoff', False) for m in box):
-        box = [m for m in box if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']   # playoff bracket only
+        text = _playoff_history(league, h, [m for m in box if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET'])
+        fact = pick_fact(h, f'{league.year}-{week}')
+        return _footnote(text + (f'\n\n🎲 Did you know? {fact}' if fact else ''))
+    lines = ['📜 All-time series']
     for m in box:
         if not m.away_team:
             continue
@@ -552,6 +609,59 @@ def get_matchup_history(league, week=None, history=None):
     fact = pick_fact(h, f'{league.year}-{week}')
     if fact:
         lines += ['', f'🎲 Did you know? {fact}']
+    return '\n'.join(lines)
+
+
+def _playoff_history(league, h, matchups):
+    """Playoff head-to-head, regular-season series and playoff records for this round's games."""
+    titles = {}
+    for _, k in h.champions():
+        titles[k] = titles.get(k, 0) + 1
+
+    def rec(team):
+        k = h.team_key(team)
+        w, l = h.playoff_record(k)
+        rings = ' ' + '🏆' * titles[k] if titles.get(k) else ''
+        return f'{util.owner_name(team)} {w}-{l}{rings}' if w + l else f'{util.owner_name(team)} (no playoff games yet)'
+
+    lines = ['📜 Playoff history']
+    byes = []
+    for m in matchups:
+        if not m.away_team:
+            byes.append(m.home_team)
+            continue
+        a, b = m.home_team, m.away_team
+        ka, kb = h.team_key(a), h.team_key(b)
+        na, nb = util.owner_name(a), util.owner_name(b)
+        lines += ['', f'{na} ({a.standing}) vs {nb} ({b.standing})']
+        meetings = h.playoff_meetings(ka, kb)
+        if meetings:
+            wa = sum(1 for _, k in meetings if k == ka)
+            wb = len(meetings) - wa
+            years = _years(y for y, _ in meetings)
+            if wa == wb:
+                lines.append(f'  Playoffs: tied {wa}-{wb} ({years})')
+            else:
+                lead, lw, ll = (na, wa, wb) if wa > wb else (nb, wb, wa)
+                lines.append(f'  Playoffs: {lead} leads {lw}-{ll} ({years})')
+        else:
+            lines.append('  Playoffs: first playoff meeting')
+        ra, rb, rt = h.head_to_head(ka, kb)
+        if ra + rb + rt:
+            if ra == rb:
+                lines.append(f'  Reg. season: tied {_record(ra, rb, rt)}')
+            else:
+                lead, lw, ll = (na, ra, rb) if ra > rb else (nb, rb, ra)
+                lines.append(f'  Reg. season: {lead} leads {_record(lw, ll, rt)}')
+        lines.append(f'  Playoff records: {rec(a)} · {rec(b)}')
+    if byes:
+        lines.append('')
+        for t in sorted(byes, key=lambda t: t.standing):
+            w, l = h.playoff_record(h.team_key(t))
+            k = h.team_key(t)
+            rings = ' ' + '🏆' * titles[k] if titles.get(k) else ''
+            tail = f'playoff record {w}-{l}{rings}' if w + l else 'no playoff games yet'
+            lines.append(f'{util.owner_name(t)} ({t.standing}): BYE 😴 · {tail}')
     return '\n'.join(lines)
 
 

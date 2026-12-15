@@ -11056,6 +11056,8 @@
      "week": 11
     }
    ],
+   "playoff_matchup_period_length": 1,
+   "playoff_team_count": 6,
    "reg_season_count": 14,
    "teams": [
     {
@@ -11992,6 +11994,8 @@
      "week": 16
     }
    ],
+   "playoff_matchup_period_length": 1,
+   "playoff_team_count": 6,
    "reg_season_count": 14,
    "teams": [
     {
@@ -12928,6 +12932,8 @@
      "week": 5
     }
    ],
+   "playoff_matchup_period_length": 1,
+   "playoff_team_count": 6,
    "reg_season_count": 14,
    "teams": [
     {

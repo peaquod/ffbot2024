@@ -87,10 +87,12 @@ def test_fetti_report_after_the_championship(monkeypatch):
     assert _run(monkeypatch, 'get_matchups', league) == []
 
 
-def test_all_time_series_only_for_the_playoff_bracket():
+def test_playoff_history_only_for_the_playoff_bracket():
     import gamedaybot.espn.history as history
     league = make_league()
     h = history.History(league, seasons=[{'year': 2025, 'reg_season_count': 1, 'teams': [], 'games': []}],
                         current_weeks=0)
     text = history.get_matchup_history(league, week=15, history=h)
-    assert 'Cal vs Dee' in text and 'Eve' not in text
+    assert text.startswith('📜 Playoff history\n\nCal (3) vs Dee (4)\n  Playoffs: first playoff meeting')
+    assert 'Ann (1): BYE 😴 · no playoff games yet' in text
+    assert 'Eve' not in text and 'Fay' not in text
