@@ -1,5 +1,5 @@
-name: One-off link check
-# Temporary: checks that the Clownies photo/video links work. Posts nothing.
+name: One-off token check
+# Temporary: upload-only test of the GroupMe token. Posts nothing.
 on:
   push:
     branches: [matchup-check]
@@ -9,13 +9,16 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      GROUPME_ACCESS_TOKEN: ${{ secrets.GROUPME_ACCESS_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests
+      - run: python tmp_check/token_check.py
       - run: |
-          for f in media/clownies/2026/season_replay.mp4 media/photos/paul.jpg; do
-            curl -sSL -o /tmp/out -D - "https://cdn.jsdelivr.net/gh/peaquod/ffbot2024@master/$f" | grep -i -E "^HTTP|^content-type|^content-length" >> tmp_check/links.txt
-            echo "$f downloaded $(stat -c %s /tmp/out) bytes" >> tmp_check/links.txt
-          done
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tmp_check/links.txt && git commit -m "Save link check" && git push
+          git add tmp_check/token.txt && git commit -m "Save token check" && git push
