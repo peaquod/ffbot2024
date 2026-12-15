@@ -21,8 +21,12 @@ def _cron_fires(cron, when):
             and gha._cron_dow(when.weekday()) in {int(d) for d in dow.split(',')})
 
 
-def test_workflow_matches_generated_crons():
-    assert sorted(_workflow_crons()) == gha.generate_crons(2026) == gha.generate_crons(2027)
+def test_workflow_covers_generated_crons():
+    # The workflow may hold extra copies (e.g. from before Manitoba's 2026 switch to permanent
+    # daylight time, for runners with older time zone data); extra copies are harmless.
+    workflow = set(_workflow_crons())
+    assert set(gha.generate_crons(2026)) <= workflow
+    assert set(gha.generate_crons(2027)) <= workflow
 
 
 def test_every_slot_runs_exactly_once_all_year():
@@ -48,22 +52,26 @@ def test_runs_avoid_busy_minutes():
         assert cron.split()[0] not in ('0', '30'), cron
 
 
+def _utc(local_tz, *args):
+    return datetime(*args, tzinfo=ZoneInfo(local_tz)).astimezone(timezone.utc)
+
+
 def test_other_daylight_copy_does_nothing():
     fetti = ['get_final', 'get_luck_report', 'get_form_report']
-    # (functions_due takes the post time.) Tuesday 12:00pm Winnipeg in October (CDT) is 17:00 UTC; the 18:00 UTC copy is idle.
-    assert gha.functions_due(datetime(2026, 10, 13, 17, 0, tzinfo=timezone.utc)) == fetti
-    assert gha.functions_due(datetime(2026, 10, 13, 18, 0, tzinfo=timezone.utc)) == []
-    # In December (CST) it's the other way round.
-    assert gha.functions_due(datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc)) == fetti
-    assert gha.functions_due(datetime(2026, 12, 15, 17, 0, tzinfo=timezone.utc)) == []
+    for date in ((2026, 10, 13), (2026, 12, 15), (2027, 3, 16), (2027, 7, 6)):   # Tuesdays
+        noon = _utc(gha.LOCAL_TIMEZONE, *date, 12, 0)
+        assert gha.functions_due(noon) == fetti
+        assert gha.functions_due(noon + timedelta(hours=1)) == []
+        assert gha.functions_due(noon - timedelta(hours=1)) == []
 
 
 def test_late_run_finds_its_scheduled_time():
-    # Tuesday 6:30pm CST power rankings: the run is scheduled for 00:10 UTC Wednesday
-    # but GitHub starts it 40 minutes late; it still posts the right reports.
-    now = datetime(2026, 12, 16, 0, 50, tzinfo=timezone.utc)
-    when = gha.post_time('10 0 * * 3', now)
-    assert when == datetime(2026, 12, 16, 0, 30, tzinfo=timezone.utc)
+    # Tuesday 6:30pm power rankings; GitHub starts the backup run 40 minutes late.
+    post = _utc(gha.LOCAL_TIMEZONE, 2026, 12, 15, 18, 30)
+    start = post - timedelta(minutes=gha.LEAD_MINUTES)
+    cron = next(c for c in _workflow_crons() if _cron_fires(c, start))
+    when = gha.post_time(cron, start + timedelta(minutes=40))
+    assert when == post
     assert gha.functions_due(when) == ['get_power_rankings', 'get_strength_of_schedule', 'get_clown_watch']
     # Thursday 5:30pm EST matchups (run at 22:10 UTC) started an hour late.
     now = datetime(2026, 12, 17, 23, 10, tzinfo=timezone.utc)
