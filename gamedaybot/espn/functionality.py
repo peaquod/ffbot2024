@@ -41,7 +41,7 @@ def get_champion(league, week):
     return m.home_team if m.home_score > m.away_score else m.away_team
 
 
-def get_scoreboard_short(league, week=None):
+def get_scoreboard_short(league, week=None, final=False):
     """
     Retrieve the scoreboard for a given week of the fantasy football season.
 
@@ -61,6 +61,15 @@ def get_scoreboard_short(league, week=None):
 
     # Gets current week's scoreboard
     box_scores = league.box_scores(week=week)
+    if final:
+        def line(i):
+            w, l = (i.home_team, i.away_team) if i.home_score >= i.away_score else (i.away_team, i.home_team)
+            ws, ls = max(i.home_score, i.away_score), min(i.home_score, i.away_score)
+            return f'▶️ {util.owner_name(w)} def. {util.owner_name(l)}\n  • {ws:.2f} - {ls:.2f}'
+        score = _sectioned(box_scores, line)
+        week_label = week or league.current_week
+        return '\n\n'.join(['🏁 FINAL SCORES\nWeek %s' % week_label] + score) \
+            .replace('\n\n🏆 Playoffs\n\n', '\n\n🏆 Playoffs\n')
     score = _sectioned(box_scores, lambda i: '%s %.2f - %.2f %s' % (
         util.owner_name(i.home_team), i.home_score, i.away_score, util.owner_name(i.away_team)))
     text = ['Score Update'] + score
@@ -118,8 +127,14 @@ def get_standings(league, top_half_scoring=False, week=None):
     standings = []
     if not top_half_scoring:
         standings = league.standings()
-        standings_txt = [f"{pos + 1:2}: ({team.wins}-{team.losses}) {util.owner_name(team)} " for
-                         pos, team in enumerate(standings)]
+        n_playoff = getattr(league.settings, 'playoff_team_count', 0) or 0
+        standings_txt = []
+        for pos, team in enumerate(standings):
+            ties = f'-{team.ties}' if getattr(team, 'ties', 0) else ''
+            standings_txt += ['', f'▶️ {pos + 1}. {util.owner_name(team)} · {team.wins}-{team.losses}{ties}',
+                              f'  • {team.points_for:,.2f} points for']
+            if n_playoff and pos + 1 == n_playoff and len(standings) > n_playoff:
+                standings_txt += ['', '✂️ ─── playoff line ───']
     else:
         # top half scoring can be enabled by default in ESPN now.
         # this should generally not be used
@@ -134,9 +149,11 @@ def get_standings(league, top_half_scoring=False, week=None):
             standings.append((wins, t.losses, util.owner_name(t)))
 
         standings = sorted(standings, key=lambda tup: tup[0], reverse=True)
-        standings_txt = [f"{pos + 1:2}: {team_name} ({wins}-{losses}) (+{top_half_totals[team_name]})" for
-                         pos, (wins, losses, team_name) in enumerate(standings)]
-    text = ["Current Standings"] + standings_txt
+        standings_txt = []
+        for pos, (wins, losses, team_name) in enumerate(standings):
+            standings_txt += ['', f'▶️ {pos + 1}. {team_name} · {wins}-{losses}',
+                              f'  • Includes {top_half_totals[team_name]} top-half scoring wins']
+    text = ["📋 STANDINGS", f"After Week {league.current_week - 1}"] + standings_txt
 
     return "\n".join(text)
 
@@ -285,39 +302,27 @@ def scan_roster(lineup, team):
 
 def get_matchups(league, week=None):
     """
-    Retrieve the matchups for a given week in a fantasy football league.
-
-    Parameters
-    ----------
-    league: object
-        The league object for which to retrieve the matchups.
-    week : int, optional
-        The week number for which to retrieve the matchups, by default None.
-
-    Returns
-    -------
-    str
-        A string containing the matchups for the given week, formatted as a list of team names and abbreviation.
+    This week's matchups, one block per game with records (or seeds in the playoffs) and
+    projected scores. In the playoffs only the playoff bracket is shown, with byes.
     """
-
-    # Gets current week's Matchups
     matchups = league.box_scores(week=week)
+    playoffs = any(getattr(i, 'is_playoff', False) for i in matchups)
 
-    full_names = _sectioned(matchups, lambda i: '%s vs %s' % (util.owner_name(i.home_team), util.owner_name(i.away_team)),
-                            lambda i: '%s: BYE 😴' % util.owner_name(i.home_team))
+    def label(team):
+        if playoffs:
+            return f'{util.owner_name(team)} ({team.standing})'
+        return f'{util.owner_name(team)} ({team.wins}-{team.losses})'
 
-    if any(getattr(i, 'is_playoff', False) for i in matchups):
-        # Playoffs: show seeds instead of regular-season records.
-        abbrevs = _sectioned(matchups, lambda i: '%s (%s) vs (%s) %s' % (
-            util.owner_name(i.home_team), i.home_team.standing, i.away_team.standing, util.owner_name(i.away_team)))
-    else:
-        abbrevs = ['%s (%s-%s) vs (%s-%s) %s' % (util.owner_name(i.home_team), i.home_team.wins, i.home_team.losses,
-                                                  i.away_team.wins, i.away_team.losses, util.owner_name(i.away_team))
-                   for i in _real_games(matchups)]
+    def block(i):
+        hp, ap = get_projected_total(i.home_lineup), get_projected_total(i.away_lineup)
+        return (f'▶️ {label(i.home_team)} vs {label(i.away_team)}\n'
+                f'  • Projected: {util.owner_name(i.home_team)} {hp:.2f} - {ap:.2f} {util.owner_name(i.away_team)}')
 
-    text = ['SET YOUR WEEKLY PICKEMS BEFORE THE START OF THE THURSDAY NIGHT GAME \n \nMatchups'] + full_names + [''] + abbrevs
-    return '\n'.join(text)
-
+    blocks = [block(i) for i in _real_games(matchups)]
+    if playoffs:
+        blocks += [f'▶️ {label(i.home_team)}: BYE 😴' for i in _tracked(matchups) if not i.away_team]
+    title = '🏈 MATCHUPS' + (' · 🏆 Playoffs' if playoffs else '')
+    return '\n\n'.join(['SET YOUR WEEKLY PICKEMS BEFORE THE START OF THE THURSDAY NIGHT GAME', title] + blocks)
 
 def get_close_scores(league, week=None):
     """
@@ -431,7 +436,19 @@ def get_waiver_report(league, faab=False):
     if not report:
         report += ['No waiver transactions']
     else:
-        text = ['Waiver Report %s: ' % today] + report
+        blocks = []
+        for item in report:
+            lines = [l.strip() for l in item.strip().splitlines() if l.strip()]
+            block = [f'▶️ {lines[0]}']
+            for l in lines[1:]:
+                if l.startswith('ADDED '):
+                    block.append(f'  • ➕ Added {l[6:]}')
+                elif l.startswith('DROPPED '):
+                    block.append(f'  • ➖ Dropped {l[8:]}')
+                else:
+                    block.append(f'  • {l}')
+            blocks.append('\n'.join(block))
+        text = ['🔄 WAIVER REPORT', f'{today}', ''] + ['\n\n'.join(blocks)]
 
     return '\n'.join(text)
 
@@ -872,6 +889,22 @@ def get_lucky_trophy(league, week=None, recap=False):
     return (lucky_str + unlucky_str)
 
 
+def format_trophies(text):
+    """
+    Turns ['header', '👑 High score 👑', 'Ann with 150 points', ...] into a readable post:
+    each trophy as a title with bullet points.
+    """
+    out = [text[0]]
+    items = text[1:]
+    for k in range(0, len(items) - 1, 2):
+        title, line = items[k], items[k + 1]
+        parts = title.split(' ')
+        if len(parts) > 2 and parts[0] == parts[-1]:
+            title = ' '.join(parts[:-1])          # '👑 High score 👑' -> '👑 High score'
+        out += ['', title.upper()] + [f'  • {x.strip()}' for x in line.split('. ') if x.strip()]
+    return '\n'.join(out)
+
+
 def get_trophies(league, week=None, recap=False):
     """
     Returns trophies for the highest score, lowest score, closest score, and biggest win.
@@ -941,9 +974,9 @@ def get_trophies(league, week=None, recap=False):
                                          (util.owner_name(close_winner), util.owner_name(close_loser), closest_score)]
     blowout_str = ['😱 Blow out 😱']+['%s blew out %s by %.2f points' % (util.owner_name(ownerer), util.owner_name(blown_out), biggest_blowout)]
 
-    text = ['Trophies of the week:'] + high_score_str + low_score_str + blowout_str + close_score_str + \
+    text = ['🏆 TROPHIES OF THE WEEK'] + high_score_str + low_score_str + blowout_str + close_score_str + \
         get_lucky_trophy(league, week) + get_achievers_trophy(league, week) + optimal_team_scores(league, week)
-    return '\n'.join(text)
+    return format_trophies(text)
 
 
 def _completed_weeks(league):
@@ -1047,7 +1080,7 @@ def get_luck_report(league):
         rows.append((luck, team, wins, losses, ties))
     rows.sort(key=lambda r: r[0], reverse=True)
 
-    text = [f'🍀 Luck Report (thru Wk {weeks})', 'Record vs expected wins']
+    text = [f'🍀 LUCK REPORT', f'Record vs expected wins, through Week {weeks}']
     for pos, (luck, team, wins, losses, ties) in enumerate(rows, start=1):
         record = f'{wins}-{losses}' + (f'-{ties}' if ties else '')
         emoji = ''
@@ -1055,7 +1088,8 @@ def get_luck_report(league):
             emoji = ' 🍀'
         elif pos == len(rows) and luck <= -1:
             emoji = ' 💀'
-        text.append(f'{pos}. {util.owner_name(team)} {record} (exp {expected[team]:.1f}) {luck:+.1f}{emoji}')
+        text += ['', f'▶️ {pos}. {util.owner_name(team)} · {record}{emoji}',
+                 f'  • Expected {expected[team]:.1f} wins · {luck:+.1f} luck']
     return '\n'.join(text)
 
 
@@ -1097,10 +1131,11 @@ def get_strength_of_schedule(league):
         return ''
     rows.sort(key=lambda r: r[0])
 
-    text = ['📅 Strength of Schedule', 'Remaining opp avg pts (easiest first)']
+    text = ['📅 STRENGTH OF SCHEDULE', 'Easiest remaining schedule first']
     for pos, (remaining_avg, played_avg, team) in enumerate(rows, start=1):
         emoji = ' 😬' if pos == len(rows) else ''
-        text.append(f'{pos}. {util.owner_name(team)} {remaining_avg:.1f} (so far {played_avg:.1f}){emoji}')
+        text += ['', f'▶️ {pos}. {util.owner_name(team)}{emoji}',
+                 f'  • Remaining opponents avg {remaining_avg:.1f} · so far {played_avg:.1f}']
     return '\n'.join(text)
 
 
@@ -1139,10 +1174,11 @@ def get_form_report(league, recent_weeks=3, threshold=10):
         rows.append((recent_avg, round(recent_avg - season_avg, 1) or 0.0, team))
     rows.sort(key=lambda r: r[0], reverse=True)
 
-    text = ['🔥 Who\'s Hot & Who\'s Not 🧊', f'Avg pts last {recent_weeks} wks (vs season avg)']
+    text = ['🔥 WHO\'S HOT & WHO\'S NOT 🧊', f'Average points over the last {recent_weeks} weeks']
     for recent_avg, diff, team in rows:
         emoji = ' 🔥' if diff >= threshold else ' 🧊' if diff <= -threshold else ''
-        text.append(f'{util.owner_name(team)} {recent_avg:.1f} ({diff:+.1f}){emoji}')
+        text += ['', f'▶️ {util.owner_name(team)} · {recent_avg:.1f}{emoji}',
+                 f'  • {diff:+.1f} vs their season average']
     return '\n'.join(text)
 
 
@@ -1250,9 +1286,9 @@ def get_clown_watch(league, count=3):
     odds = last_place_odds(league)
     if not odds:
         return ''
-    text = ['🤡 CLOWN WATCH 🤡', 'Chance of finishing last']
+    text = ['🤡 CLOWN WATCH 🤡', 'Most likely to finish last']
     for pos, (team, chance, wins, losses, ties) in enumerate(odds[:count], start=1):
         record = f'{wins}-{losses}' + (f'-{ties}' if ties else '')
         pct = '<1%' if 0 < chance < 0.005 else f'{chance:.0%}'
-        text.append(f'{pos}. {util.owner_name(team)} {record} - {pct}')
+        text += ['', f'▶️ {pos}. {util.owner_name(team)} · {record}', f'  • {pct} chance of finishing last']
     return '\n'.join(text)

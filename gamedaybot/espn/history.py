@@ -434,12 +434,12 @@ def get_history_report(league, history=None):
     table = h.all_time()
     rows = sorted(table.items(), key=lambda kv: (-_pct(*kv[1][:3]), -kv[1][3]))
     current_keys = {h.team_key(t) for t in league.teams}
-    lines = ['📊 All-Time Standings (reg. season)']
+    lines = ['📊 ALL-TIME STANDINGS', 'Regular season', '']
     for pos, (k, (w, l, t, pts, n)) in enumerate([r for r in rows if r[0] in current_keys], start=1):
         ring = (' ' + '🏆' * titles[k]) if titles.get(k) else ''
         if any(y in ASTERISK_SEASONS for y, champ in h.champions() if champ == k):
             ring += '*'
-        lines.append(f'{pos}. {h.name(k)} {_record(w, l, t)} ({_pct(w, l, t):.3f}){ring}')
+        lines.append(f'▶️ {pos}. {h.name(k)} · {_record(w, l, t)} ({_pct(w, l, t):.3f}){ring}')
     if any(line.endswith('*') for line in lines):
         lines += ['', '*Includes a ' + '/'.join(str(y) for y in ASTERISK_SEASONS) + ' title. '
                   + ' '.join(ASTERISK_SEASONS.values())]
@@ -451,7 +451,7 @@ def get_history_report(league, history=None):
 
 def record_book(h):
     scores = h.team_scores()
-    lines = ['📕 Record Book (reg. season)']
+    lines = ['📕 RECORD BOOK', 'Regular season']
     if scores:
         hi = max(scores)
         lo = min(scores)
@@ -477,7 +477,11 @@ def record_book(h):
         worst = min(seasons, key=lambda r: (_pct(r[2], r[3], r[4]), r[5]))
         lines.append(f'Best season: {h.name(best[1])} {_record(*best[2:5])} ({_y(best[0])})')
         lines.append(f'Worst season: {h.name(worst[1])} {_record(*worst[2:5])} ({_y(worst[0])})')
-    return _footnote('\n'.join(lines))
+    out = lines[:2]
+    for line in lines[2:]:
+        label, _, rest = line.partition(': ')
+        out += ['', f'▶️ {label}', f'  • {rest}']
+    return _footnote('\n'.join(out))
 
 
 def _span(start, end):
@@ -589,8 +593,8 @@ def get_matchup_history(league, week=None, history=None):
     if any(getattr(m, 'is_playoff', False) for m in box):
         text = _playoff_history(league, h, [m for m in box if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET'])
         fact = pick_fact(h, f'{league.year}-{week}')
-        return _footnote(text + (f'\n\n🎲 Did you know? {fact}' if fact else ''))
-    lines = ['📜 All-time series']
+        return _footnote(text + (f'\n\n🎲 Did you know?\n  • {fact}' if fact else ''))
+    lines = ['📜 ALL-TIME SERIES']
     for m in box:
         if not m.away_team:
             continue
@@ -605,10 +609,10 @@ def get_matchup_history(league, week=None, history=None):
             series = f'{na} leads {_record(wa, wb, t)}'
         else:
             series = f'{nb} leads {_record(wb, wa, t)}'
-        lines.append(f'{na} vs {nb}: {series}')
+        lines += ['', f'▶️ {na} vs {nb}', f'  • {series[0].upper() + series[1:]}']
     fact = pick_fact(h, f'{league.year}-{week}')
     if fact:
-        lines += ['', f'🎲 Did you know? {fact}']
+        lines += ['', '🎲 Did you know?', f'  • {fact}']
     return '\n'.join(lines)
 
 
@@ -624,7 +628,7 @@ def _playoff_history(league, h, matchups):
         rings = ' ' + '🏆' * titles[k] if titles.get(k) else ''
         return f'{util.owner_name(team)} {w}-{l}{rings}' if w + l else f'{util.owner_name(team)} (no playoff games yet)'
 
-    lines = ['📜 Playoff history']
+    lines = ['📜 PLAYOFF HISTORY']
     byes = []
     for m in matchups:
         if not m.away_team:
@@ -692,9 +696,9 @@ def get_record_alerts(league, week=None, history=None):
         else:
             beaten, tied = value < previous, value == previous
         if beaten:
-            alerts.append(f'{label}: {who} {fmt(value)} (old record {fmt(previous)})')
+            alerts.append(f'{label}\n  • {who} · {fmt(value)}\n  • Old record: {fmt(previous)}')
         elif tied:
-            alerts.append(f'{label} (tied): {who} {fmt(value)}')
+            alerts.append(f'{label} (tied)\n  • {who} · {fmt(value)}')
 
     pts = lambda v: f'{v:.2f}'
     hi, old_hi = max(new), max(old)
@@ -725,15 +729,15 @@ def get_record_alerts(league, week=None, history=None):
         if not any(k in (g[2], g[4]) for g in this_week):
             continue
         if n > 0 and n >= record_w and n > 2:
-            alerts.append(f'🔥 {h.name(k)} has won {n} straight, '
-                          f'{"a new" if n > record_w else "tying the"} league record')
+            alerts.append(f'🔥 Longest win streak\n  • {h.name(k)} has won {n} straight\n'
+                          f'  • {"A new" if n > record_w else "Ties the"} league record')
         if n < 0 and -n >= record_l and -n > 2:
-            alerts.append(f'🧊 {h.name(k)} has lost {-n} straight, '
-                          f'{"a new" if -n > record_l else "tying the"} league record')
+            alerts.append(f'🧊 Longest losing streak\n  • {h.name(k)} has lost {-n} straight\n'
+                          f'  • {"A new" if -n > record_l else "Ties the"} league record')
 
     if not alerts:
         return ''
-    return '\n'.join(['🚨 RECORD ALERT 🚨'] + alerts)
+    return '\n\n'.join(['🚨 RECORD ALERT 🚨'] + alerts)
 
 
 # ---------------------------------------------------------------- command line

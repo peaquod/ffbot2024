@@ -89,11 +89,11 @@ def test_history_report_messages():
     # True Clown (Bob, worst record) shown, not ESPN's last place (Eve, lost the consolation game).
     assert '2025: 🏆 Curry Tamale | 🤡 Bob\n2024: 🏆 Ann | 🤡 Zed' in msgs[0]
     assert 'Eve' not in msgs[0]
-    assert '1. Ann 6-0 (1.000) 🏆' in msgs[1]
+    assert '▶️ 1. Ann · 6-0 (1.000) 🏆' in msgs[1]
     assert 'Zed' not in msgs[1]                           # all-time standings: current teams only
-    assert 'Most points: Curry Tamale 150.00 (Wk 3, 2025)' in msgs[2]
-    assert 'Fewest points: Zed 60.00 (Wk 1, 2024)' in msgs[2]
-    assert 'Closest game: Bob over Zed by 0.01 (2024)' in msgs[2]
+    assert '▶️ Most points\n  • Curry Tamale 150.00 (Wk 3, 2025)' in msgs[2]
+    assert '▶️ Fewest points\n  • Zed 60.00 (Wk 1, 2024)' in msgs[2]
+    assert '▶️ Closest game\n  • Bob over Zed by 0.01 (2024)' in msgs[2]
 
 
 def test_matchup_history_and_fact():
@@ -101,10 +101,9 @@ def test_matchup_history_and_fact():
     h = history.History(league, seasons=history_seasons())
     text = history.get_matchup_history(league, week=1, history=h)
     lines = text.splitlines()
-    assert lines[0] == '📜 All-time series'
-    assert lines[1] == 'Ann vs Bob: Ann leads 2-0'
-    assert lines[2] == 'Curry Tamale vs Eve: Eve leads 1-0'
-    assert lines[-1].startswith('🎲 Did you know? ')
+    assert lines[0] == '📜 ALL-TIME SERIES'
+    assert '\n'.join(lines[1:7]) == '\n▶️ Ann vs Bob\n  • Ann leads 2-0\n\n▶️ Curry Tamale vs Eve\n  • Eve leads 1-0'
+    assert lines[-2] == '🎲 Did you know?' and lines[-1].startswith('  • ')
     assert text == history.get_matchup_history(league, week=1, history=h)   # same fact on reruns
 
 
@@ -115,9 +114,9 @@ def test_record_alerts_fire_and_stay_quiet():
     h = history.History(league, seasons=seasons, current_weeks=1)
     alerts = history.get_record_alerts(league, week=1, history=h)
     assert alerts.startswith('🚨 RECORD ALERT 🚨')
-    assert '👑 Highest score ever: Ann 151.00 (old record 150.00)' in alerts
-    assert '💩 Lowest score ever: Eve 59.00 (old record 60.00)' in alerts
-    assert '🔥 Ann has won 7 straight, a new league record' in alerts
+    assert '👑 Highest score ever\n  • Ann · 151.00\n  • Old record: 150.00' in alerts
+    assert '💩 Lowest score ever\n  • Eve · 59.00\n  • Old record: 60.00' in alerts
+    assert '🔥 Longest win streak\n  • Ann has won 7 straight\n  • A new league record' in alerts
 
     # Ann's streak ends and Eve wins, so no streak records either.
     quiet = current_league([[(1, 100, 2, 110), (3, 95, 4, 105)]], current_week=2)
@@ -128,7 +127,7 @@ def test_record_alerts_fire_and_stay_quiet():
 def test_tied_record():
     league = current_league([[(1, 150, 2, 120), (3, 100, 4, 95)]], current_week=2)
     h = history.History(league, seasons=history_seasons(), current_weeks=1)
-    assert '👑 Highest score ever (tied): Ann 150.00' in history.get_record_alerts(league, week=1, history=h)
+    assert '👑 Highest score ever (tied)\n  • Ann · 150.00' in history.get_record_alerts(league, week=1, history=h)
 
 
 def test_no_history_means_no_posts():
@@ -171,8 +170,8 @@ def test_asterisk_season(monkeypatch):
     assert '2024*: 🏆 Ann | 🤡 Zed' in msgs[0]
     assert '2025: 🏆 Curry Tamale' in msgs[0]
     assert msgs[0].endswith("\n\n*2024 doesn't really count.")
-    assert '1. Ann 6-0 (1.000) 🏆*' in msgs[1]                # Ann's only title is 2024
-    assert 'Fewest points: Zed 60.00 (Wk 1, 2024*)' in msgs[2]
+    assert '▶️ 1. Ann · 6-0 (1.000) 🏆*' in msgs[1]                # Ann's only title is 2024
+    assert '▶️ Fewest points\n  • Zed 60.00 (Wk 1, 2024*)' in msgs[2]
     assert msgs[2].endswith("*2024 doesn't really count.")
     fact = history._footnote('Ann won the 2024* championship.', short=True)
     assert fact == "Ann won the 2024* championship. (*2024 doesn't really count.)"

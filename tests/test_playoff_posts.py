@@ -34,13 +34,15 @@ def make_league(week=15, scoring_period=15):
 def test_scoreboard_shows_only_the_playoff_bracket():
     text = espn.get_scoreboard_short(make_league(), week=15)
     assert text == 'Score Update\n🏆 Playoffs\nCal 60.00 - 40.00 Dee'      # consolation games aren't tracked
+    final = espn.get_scoreboard_short(make_league(), week=15, final=True)
+    assert final == '🏁 FINAL SCORES\nWeek 15\n\n🏆 Playoffs\n▶️ Cal def. Dee\n  • 60.00 - 40.00'
 
 
 def test_matchups_show_byes_and_seeds():
     text = espn.get_matchups(make_league(), week=15)
-    assert '🏆 Playoffs\nCal vs Dee\nAnn: BYE 😴\n' in text
+    assert '🏈 MATCHUPS · 🏆 Playoffs\n\n▶️ Cal (3) vs Dee (4)\n  • Projected: Cal 60.00 - 40.00 Dee\n\n▶️ Ann (1): BYE 😴' in text
+    assert text.startswith('SET YOUR WEEKLY PICKEMS BEFORE THE START OF THE THURSDAY NIGHT GAME')
     assert 'Eve' not in text and 'Fay' not in text and 'Consolation' not in text
-    assert 'Cal (3) vs (4) Dee' in text
     assert 'None' not in text
 
 
@@ -83,7 +85,7 @@ def test_fetti_report_after_the_championship(monkeypatch):
     # ESPN has moved past the last period (17): only the Fetti Report still runs.
     league = make_league(week=17, scoring_period=18)
     sent = _run(monkeypatch, 'get_final', league)
-    assert sent[0].startswith('🎊The Fetti Report🎊\n\n🏆 YOUR 2026 CHAMPION: ANN 🏆\n\nFinal Score Update\n🏆 Playoffs\nAnn 65.00 - 58.00 Cal')
+    assert sent[0].startswith('🎊The Fetti Report🎊\n\n🏆 YOUR 2026 CHAMPION: ANN 🏆\n\n🏁 FINAL SCORES\nWeek 17\n\n🏆 Playoffs\n▶️ Ann def. Cal\n  • 65.00 - 58.00')
     assert _run(monkeypatch, 'get_matchups', league) == []
 
 
@@ -93,6 +95,6 @@ def test_playoff_history_only_for_the_playoff_bracket():
     h = history.History(league, seasons=[{'year': 2025, 'reg_season_count': 1, 'teams': [], 'games': []}],
                         current_weeks=0)
     text = history.get_matchup_history(league, week=15, history=h)
-    assert text.startswith('📜 Playoff history\n\n▶️ Cal (3) vs Dee (4)\n  • Playoffs: first playoff meeting')
+    assert text.startswith('📜 PLAYOFF HISTORY\n\n▶️ Cal (3) vs Dee (4)\n  • Playoffs: first playoff meeting')
     assert '▶️ Ann (1): BYE 😴 · no playoff games yet' in text
     assert 'Eve' not in text and 'Fay' not in text

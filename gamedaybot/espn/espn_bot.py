@@ -203,8 +203,7 @@ def espn_bot(function):
     logger.info("Function: " + function)
 
     if function == "get_matchups":
-        text = espn.get_matchups(league, random_phrase)
-        text = text + "\n\n" + espn.get_projected_scoreboard(league)
+        text = espn.get_matchups(league)        # includes projected scores
         text = [text, _safe_history(history.get_matchup_history, league)]
     elif function == "get_monitor":
         text = espn.get_monitor(league)
@@ -254,7 +253,7 @@ def espn_bot(function):
         champion = espn.get_champion(league, week)
         if champion:
             text += "🏆 YOUR %s CHAMPION: %s 🏆\n\n" % (league.year, util.owner_name(champion).upper())
-        text += "Final " + espn.get_scoreboard_short(league, week=week)
+        text += espn.get_scoreboard_short(league, week=week, final=True)
         text = text + "\n\n" + espn.get_trophies(league, week=week)
         text = [text, _safe_history(history.get_record_alerts, league, week=week)]
     elif function == "get_clownies":

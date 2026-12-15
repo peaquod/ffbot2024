@@ -32,9 +32,10 @@ def test_worst_team_tops_the_list():
     text = espn.get_clown_watch(league)
     lines = text.splitlines()
     assert lines[0] == '🤡 CLOWN WATCH 🤡'
-    assert lines[1] == 'Chance of finishing last'
-    assert len(lines) == 5
-    assert lines[2].startswith('1. Owner0 0-5 - ')
+    assert lines[1] == 'Most likely to finish last'
+    assert len(lines) == 11       # header + 3 blocks of (blank, team, chance)
+    assert lines[3] == '▶️ 1. Owner0 · 0-5'
+    assert lines[4].endswith('chance of finishing last')
 
 
 def test_odds_add_up_and_are_repeatable():
@@ -48,7 +49,7 @@ def test_final_week_is_certain():
     league = make_league([90, 100, 110, 120], played=14)
     odds = espn.last_place_odds(league, simulations=500)
     assert util.owner_name(odds[0][0]) == 'Owner0' and odds[0][1] == 1.0
-    assert '1. Owner0 0-14 - 100%' in espn.get_clown_watch(league)
+    assert '▶️ 1. Owner0 · 0-14\n  • 100% chance of finishing last' in espn.get_clown_watch(league)
 
 
 def test_silent_before_games_and_after_regular_season():
