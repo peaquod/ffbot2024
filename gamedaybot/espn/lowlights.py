@@ -221,7 +221,7 @@ def clown(league, games):
 
 
 def clown_history(h, team, games, w, l, t):
-    """Lines putting the clown's season in league-history context."""
+    """Embarrassing lines putting the clown's season in league-history context (no past glory)."""
     key = h.team_key(team)
     name = util.owner_name(team)
     mine = sorted((g for g in games if g['team'] is team), key=lambda g: g['week'])
@@ -268,14 +268,12 @@ def clown_history(h, team, games, w, l, t):
         lines.append(f'🪑 {len(winnable)} loss{"es" if len(winnable) != 1 else ""} their own bench would have won '
                      f'(Wk {", ".join(str(x) for x in winnable)})')
 
-    # All-time record, and any past glory.
+    # All-time record, only if it's a losing one: nothing but embarrassing stats here.
     table = h.all_time()
     aw, al, at = (table.get(key) or [0, 0, 0])[:3]
     aw, al, at = aw + w, al + l, at + t
-    lines.append(f'📜 All-time: {history._record(aw, al, at)}')
-    titles = [y for y, k in h.champions() if k == key]
-    if titles:
-        lines.append(f'🏆➡️🤡 Former champ ({history._years(titles)}). How the mighty have fallen.')
+    if al > aw:
+        lines.append(f'📜 All-time: {history._record(aw, al, at)}')
     return lines
 
 
