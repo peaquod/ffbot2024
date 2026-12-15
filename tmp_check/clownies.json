@@ -1,0 +1,1777 @@
+{
+ "current_week": 15,
+ "reg_season_count": 14,
+ "messages": [
+  "🤡🏆 THE 2026 CLOWNIES 🏆🤡\nEnd of Regular Season Lowlight Awards\n\n💩 ROCK BOTTOM\nEric: 57.44 in Week 8\n\n🪑 BENCH WARMER\nVern: left 220.70 points on the bench\n\n🙈 WORST MANAGER\nTony: set 85.5% of their best possible lineup\n\n📉 BIGGEST DISAPPOINTMENT\nTony: 170.70 points below projections\n\n😱 PUNCHING BAG\nMickey: lost to Sean by 101.34 in Week 8\n\n💔 HEARTBREAK KID\nVern & Eric: 2 losses by less than 5 points",
+  "😡 CURSED SCHEDULE\nTim: 1,588.10 points scored against them\n\n🎭 FRAUD OF THE YEAR\nBrian: +3.5 more wins than they earned\n\n🧊 ICE COLD FINISH\nCurry Tamale: 79.7 points a week over the last 4 weeks\n\n🚑 DEAD SPOT\nVern, Tony & Tim: started 4 players who scored 0 or less\n\n💀 LOSING STREAK\nPaul: lost 10 straight (Wk 1-10)",
+  "👑🤡 AND NOW... 🤡👑\nYour 2026 Clown of the Season is...\n\n🤡 PAUL 🤡\n2-12 with 1,403.54 points\n\nClown #2 for Paul (also 2015).\nJoins Curry Tamale (2025), Tim (2024), Max (2023).\nWear the paint with pride. 🎈"
+ ],
+ "games": [
+  {
+   "week": 1,
+   "team": "Mickey",
+   "opp": "Vince",
+   "score": 83.32,
+   "opp_score": 107.0,
+   "best": 108.12,
+   "projected": 104.13,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Vince",
+   "opp": "Mickey",
+   "score": 107.0,
+   "opp_score": 83.32,
+   "best": 107.2,
+   "projected": 105.19,
+   "zeros": 1
+  },
+  {
+   "week": 1,
+   "team": "Tony",
+   "opp": "Brian",
+   "score": 100.34,
+   "opp_score": 132.06,
+   "best": 112.66,
+   "projected": 103.77,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Brian",
+   "opp": "Tony",
+   "score": 132.06,
+   "opp_score": 100.34,
+   "best": 132.06,
+   "projected": 106.59,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Paul",
+   "opp": "Tim",
+   "score": 85.16,
+   "opp_score": 99.62,
+   "best": 104.6,
+   "projected": 108.62,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Tim",
+   "opp": "Paul",
+   "score": 99.62,
+   "opp_score": 85.16,
+   "best": 109.62,
+   "projected": 106.79,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Curry Tamale",
+   "opp": "Sean",
+   "score": 125.36,
+   "opp_score": 116.7,
+   "best": 150.66,
+   "projected": 98.78,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Sean",
+   "opp": "Curry Tamale",
+   "score": 116.7,
+   "opp_score": 125.36,
+   "best": 133.4,
+   "projected": 105.19,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Eric",
+   "opp": "Vern",
+   "score": 123.24,
+   "opp_score": 126.96,
+   "best": 124.54,
+   "projected": 103.16,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Vern",
+   "opp": "Eric",
+   "score": 126.96,
+   "opp_score": 123.24,
+   "best": 132.96,
+   "projected": 102.12,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Max",
+   "opp": "Phillip",
+   "score": 135.86,
+   "opp_score": 112.56,
+   "best": 166.56,
+   "projected": 109.64,
+   "zeros": 0
+  },
+  {
+   "week": 1,
+   "team": "Phillip",
+   "opp": "Max",
+   "score": 112.56,
+   "opp_score": 135.86,
+   "best": 123.66,
+   "projected": 105.33,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Vince",
+   "opp": "Brian",
+   "score": 74.4,
+   "opp_score": 137.08,
+   "best": 127.98,
+   "projected": 105.26,
+   "zeros": 1
+  },
+  {
+   "week": 2,
+   "team": "Brian",
+   "opp": "Vince",
+   "score": 137.08,
+   "opp_score": 74.4,
+   "best": 137.88,
+   "projected": 104.52,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Tim",
+   "opp": "Mickey",
+   "score": 71.36,
+   "opp_score": 67.62,
+   "best": 87.48,
+   "projected": 86.5,
+   "zeros": 2
+  },
+  {
+   "week": 2,
+   "team": "Mickey",
+   "opp": "Tim",
+   "score": 67.62,
+   "opp_score": 71.36,
+   "best": 90.72,
+   "projected": 111.03,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Sean",
+   "opp": "Tony",
+   "score": 114.06,
+   "opp_score": 87.98,
+   "best": 131.46,
+   "projected": 111.47,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Tony",
+   "opp": "Sean",
+   "score": 87.98,
+   "opp_score": 114.06,
+   "best": 93.18,
+   "projected": 107.85,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Vern",
+   "opp": "Paul",
+   "score": 113.22,
+   "opp_score": 86.58,
+   "best": 133.98,
+   "projected": 109.31,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Paul",
+   "opp": "Vern",
+   "score": 86.58,
+   "opp_score": 113.22,
+   "best": 87.48,
+   "projected": 104.85,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Phillip",
+   "opp": "Curry Tamale",
+   "score": 93.6,
+   "opp_score": 96.14,
+   "best": 108.6,
+   "projected": 107.2,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Curry Tamale",
+   "opp": "Phillip",
+   "score": 96.14,
+   "opp_score": 93.6,
+   "best": 118.24,
+   "projected": 108.16,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Max",
+   "opp": "Eric",
+   "score": 127.32,
+   "opp_score": 132.88,
+   "best": 142.92,
+   "projected": 111.9,
+   "zeros": 0
+  },
+  {
+   "week": 2,
+   "team": "Eric",
+   "opp": "Max",
+   "score": 132.88,
+   "opp_score": 127.32,
+   "best": 150.48,
+   "projected": 108.48,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Tim",
+   "opp": "Vince",
+   "score": 101.32,
+   "opp_score": 119.1,
+   "best": 121.3,
+   "projected": 100.94,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Vince",
+   "opp": "Tim",
+   "score": 119.1,
+   "opp_score": 101.32,
+   "best": 119.1,
+   "projected": 105.82,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Brian",
+   "opp": "Sean",
+   "score": 122.34,
+   "opp_score": 111.64,
+   "best": 126.0,
+   "projected": 106.68,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Sean",
+   "opp": "Brian",
+   "score": 111.64,
+   "opp_score": 122.34,
+   "best": 130.14,
+   "projected": 111.05,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Mickey",
+   "opp": "Vern",
+   "score": 128.64,
+   "opp_score": 96.48,
+   "best": 143.54,
+   "projected": 107.02,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Vern",
+   "opp": "Mickey",
+   "score": 96.48,
+   "opp_score": 128.64,
+   "best": 137.38,
+   "projected": 108.68,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Tony",
+   "opp": "Phillip",
+   "score": 57.74,
+   "opp_score": 124.14,
+   "best": 83.54,
+   "projected": 108.88,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Phillip",
+   "opp": "Tony",
+   "score": 124.14,
+   "opp_score": 57.74,
+   "best": 135.54,
+   "projected": 107.69,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Paul",
+   "opp": "Max",
+   "score": 92.68,
+   "opp_score": 102.36,
+   "best": 93.28,
+   "projected": 101.22,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Max",
+   "opp": "Paul",
+   "score": 102.36,
+   "opp_score": 92.68,
+   "best": 129.46,
+   "projected": 118.22,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Curry Tamale",
+   "opp": "Eric",
+   "score": 100.28,
+   "opp_score": 92.66,
+   "best": 108.38,
+   "projected": 106.3,
+   "zeros": 0
+  },
+  {
+   "week": 3,
+   "team": "Eric",
+   "opp": "Curry Tamale",
+   "score": 92.66,
+   "opp_score": 100.28,
+   "best": 108.06,
+   "projected": 105.4,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Vince",
+   "opp": "Sean",
+   "score": 93.28,
+   "opp_score": 116.4,
+   "best": 119.88,
+   "projected": 106.41,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Sean",
+   "opp": "Vince",
+   "score": 116.4,
+   "opp_score": 93.28,
+   "best": 127.3,
+   "projected": 115.41,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Vern",
+   "opp": "Tim",
+   "score": 116.32,
+   "opp_score": 95.42,
+   "best": 132.02,
+   "projected": 106.73,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Tim",
+   "opp": "Vern",
+   "score": 95.42,
+   "opp_score": 116.32,
+   "best": 107.34,
+   "projected": 99.79,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Phillip",
+   "opp": "Brian",
+   "score": 93.78,
+   "opp_score": 66.62,
+   "best": 126.38,
+   "projected": 118.94,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Brian",
+   "opp": "Phillip",
+   "score": 66.62,
+   "opp_score": 93.78,
+   "best": 100.22,
+   "projected": 109.91,
+   "zeros": 1
+  },
+  {
+   "week": 4,
+   "team": "Max",
+   "opp": "Mickey",
+   "score": 135.32,
+   "opp_score": 125.96,
+   "best": 152.12,
+   "projected": 114.29,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Mickey",
+   "opp": "Max",
+   "score": 125.96,
+   "opp_score": 135.32,
+   "best": 166.26,
+   "projected": 109.02,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Eric",
+   "opp": "Tony",
+   "score": 81.28,
+   "opp_score": 81.6,
+   "best": 86.98,
+   "projected": 110.94,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Tony",
+   "opp": "Eric",
+   "score": 81.6,
+   "opp_score": 81.28,
+   "best": 104.0,
+   "projected": 100.18,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Curry Tamale",
+   "opp": "Paul",
+   "score": 112.48,
+   "opp_score": 97.18,
+   "best": 116.08,
+   "projected": 106.17,
+   "zeros": 0
+  },
+  {
+   "week": 4,
+   "team": "Paul",
+   "opp": "Curry Tamale",
+   "score": 97.18,
+   "opp_score": 112.48,
+   "best": 116.28,
+   "projected": 104.54,
+   "zeros": 1
+  },
+  {
+   "week": 5,
+   "team": "Vern",
+   "opp": "Vince",
+   "score": 83.34,
+   "opp_score": 151.52,
+   "best": 96.14,
+   "projected": 109.61,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Vince",
+   "opp": "Vern",
+   "score": 151.52,
+   "opp_score": 83.34,
+   "best": 166.62,
+   "projected": 114.4,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Sean",
+   "opp": "Phillip",
+   "score": 123.74,
+   "opp_score": 125.98,
+   "best": 134.74,
+   "projected": 108.53,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Phillip",
+   "opp": "Sean",
+   "score": 125.98,
+   "opp_score": 123.74,
+   "best": 125.98,
+   "projected": 122.94,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Tim",
+   "opp": "Max",
+   "score": 116.9,
+   "opp_score": 122.9,
+   "best": 121.6,
+   "projected": 103.62,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Max",
+   "opp": "Tim",
+   "score": 122.9,
+   "opp_score": 116.9,
+   "best": 135.0,
+   "projected": 101.57,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Brian",
+   "opp": "Eric",
+   "score": 128.0,
+   "opp_score": 122.44,
+   "best": 140.4,
+   "projected": 110.61,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Eric",
+   "opp": "Brian",
+   "score": 122.44,
+   "opp_score": 128.0,
+   "best": 136.04,
+   "projected": 107.77,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Mickey",
+   "opp": "Curry Tamale",
+   "score": 116.26,
+   "opp_score": 115.16,
+   "best": 127.86,
+   "projected": 112.82,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Curry Tamale",
+   "opp": "Mickey",
+   "score": 115.16,
+   "opp_score": 116.26,
+   "best": 123.46,
+   "projected": 108.7,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Tony",
+   "opp": "Paul",
+   "score": 99.36,
+   "opp_score": 93.04,
+   "best": 120.66,
+   "projected": 101.36,
+   "zeros": 0
+  },
+  {
+   "week": 5,
+   "team": "Paul",
+   "opp": "Tony",
+   "score": 93.04,
+   "opp_score": 99.36,
+   "best": 100.44,
+   "projected": 102.24,
+   "zeros": 1
+  },
+  {
+   "week": 6,
+   "team": "Vince",
+   "opp": "Phillip",
+   "score": 91.98,
+   "opp_score": 65.18,
+   "best": 109.08,
+   "projected": 113.03,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Phillip",
+   "opp": "Vince",
+   "score": 65.18,
+   "opp_score": 91.98,
+   "best": 76.38,
+   "projected": 94.78,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Max",
+   "opp": "Vern",
+   "score": 86.2,
+   "opp_score": 85.16,
+   "best": 86.2,
+   "projected": 115.89,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Vern",
+   "opp": "Max",
+   "score": 85.16,
+   "opp_score": 86.2,
+   "best": 111.66,
+   "projected": 117.79,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Eric",
+   "opp": "Sean",
+   "score": 118.12,
+   "opp_score": 111.92,
+   "best": 118.12,
+   "projected": 106.74,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Sean",
+   "opp": "Eric",
+   "score": 111.92,
+   "opp_score": 118.12,
+   "best": 119.72,
+   "projected": 109.9,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Curry Tamale",
+   "opp": "Tim",
+   "score": 122.1,
+   "opp_score": 88.26,
+   "best": 138.8,
+   "projected": 104.74,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Tim",
+   "opp": "Curry Tamale",
+   "score": 88.26,
+   "opp_score": 122.1,
+   "best": 91.46,
+   "projected": 101.64,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Paul",
+   "opp": "Brian",
+   "score": 94.24,
+   "opp_score": 110.84,
+   "best": 110.94,
+   "projected": 103.02,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Brian",
+   "opp": "Paul",
+   "score": 110.84,
+   "opp_score": 94.24,
+   "best": 122.54,
+   "projected": 102.23,
+   "zeros": 0
+  },
+  {
+   "week": 6,
+   "team": "Tony",
+   "opp": "Mickey",
+   "score": 58.58,
+   "opp_score": 90.7,
+   "best": 74.58,
+   "projected": 87.39,
+   "zeros": 2
+  },
+  {
+   "week": 6,
+   "team": "Mickey",
+   "opp": "Tony",
+   "score": 90.7,
+   "opp_score": 58.58,
+   "best": 90.7,
+   "projected": 118.76,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Max",
+   "opp": "Vince",
+   "score": 84.88,
+   "opp_score": 90.6,
+   "best": 104.88,
+   "projected": 110.22,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Vince",
+   "opp": "Max",
+   "score": 90.6,
+   "opp_score": 84.88,
+   "best": 107.5,
+   "projected": 110.76,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Phillip",
+   "opp": "Eric",
+   "score": 93.5,
+   "opp_score": 86.42,
+   "best": 98.5,
+   "projected": 109.81,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Eric",
+   "opp": "Phillip",
+   "score": 86.42,
+   "opp_score": 93.5,
+   "best": 103.72,
+   "projected": 108.43,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Vern",
+   "opp": "Curry Tamale",
+   "score": 95.42,
+   "opp_score": 109.18,
+   "best": 107.52,
+   "projected": 106.11,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Curry Tamale",
+   "opp": "Vern",
+   "score": 109.18,
+   "opp_score": 95.42,
+   "best": 128.38,
+   "projected": 111.7,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Sean",
+   "opp": "Paul",
+   "score": 122.72,
+   "opp_score": 109.5,
+   "best": 138.18,
+   "projected": 115.77,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Paul",
+   "opp": "Sean",
+   "score": 109.5,
+   "opp_score": 122.72,
+   "best": 111.7,
+   "projected": 102.21,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Tim",
+   "opp": "Tony",
+   "score": 102.92,
+   "opp_score": 74.6,
+   "best": 103.12,
+   "projected": 106.66,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Tony",
+   "opp": "Tim",
+   "score": 74.6,
+   "opp_score": 102.92,
+   "best": 90.6,
+   "projected": 102.54,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Brian",
+   "opp": "Mickey",
+   "score": 108.36,
+   "opp_score": 93.24,
+   "best": 129.88,
+   "projected": 95.04,
+   "zeros": 0
+  },
+  {
+   "week": 7,
+   "team": "Mickey",
+   "opp": "Brian",
+   "score": 93.24,
+   "opp_score": 108.36,
+   "best": 99.64,
+   "projected": 113.44,
+   "zeros": 1
+  },
+  {
+   "week": 8,
+   "team": "Vince",
+   "opp": "Eric",
+   "score": 121.38,
+   "opp_score": 57.44,
+   "best": 145.68,
+   "projected": 113.31,
+   "zeros": 0
+  },
+  {
+   "week": 8,
+   "team": "Eric",
+   "opp": "Vince",
+   "score": 57.44,
+   "opp_score": 121.38,
+   "best": 67.54,
+   "projected": 85.5,
+   "zeros": 1
+  },
+  {
+   "week": 8,
+   "team": "Curry Tamale",
+   "opp": "Max",
+   "score": 60.38,
+   "opp_score": 128.96,
+   "best": 70.98,
+   "projected": 101.72,
+   "zeros": 1
+  },
+  {
+   "week": 8,
+   "team": "Max",
+   "opp": "Curry Tamale",
+   "score": 128.96,
+   "opp_score": 60.38,
+   "best": 135.16,
+   "projected": 115.03,
+   "zeros": 0
+  },
+  {
+   "week": 8,
+   "team": "Paul",
+   "opp": "Phillip",
+   "score": 99.5,
+   "opp_score": 119.4,
+   "best": 105.9,
+   "projected": 104.42,
+   "zeros": 0
+  },
+  {
+   "week": 8,
+   "team": "Phillip",
+   "opp": "Paul",
+   "score": 119.4,
+   "opp_score": 99.5,
+   "best": 155.08,
+   "projected": 112.36,
+   "zeros": 2
+  },
+  {
+   "week": 8,
+   "team": "Tony",
+   "opp": "Vern",
+   "score": 88.14,
+   "opp_score": 110.58,
+   "best": 91.04,
+   "projected": 96.85,
+   "zeros": 1
+  },
+  {
+   "week": 8,
+   "team": "Vern",
+   "opp": "Tony",
+   "score": 110.58,
+   "opp_score": 88.14,
+   "best": 130.28,
+   "projected": 109.77,
+   "zeros": 0
+  },
+  {
+   "week": 8,
+   "team": "Mickey",
+   "opp": "Sean",
+   "score": 66.56,
+   "opp_score": 167.9,
+   "best": 71.96,
+   "projected": 114.9,
+   "zeros": 0
+  },
+  {
+   "week": 8,
+   "team": "Sean",
+   "opp": "Mickey",
+   "score": 167.9,
+   "opp_score": 66.56,
+   "best": 180.3,
+   "projected": 126.74,
+   "zeros": 0
+  },
+  {
+   "week": 8,
+   "team": "Brian",
+   "opp": "Tim",
+   "score": 124.58,
+   "opp_score": 109.6,
+   "best": 134.58,
+   "projected": 110.38,
+   "zeros": 0
+  },
+  {
+   "week": 8,
+   "team": "Tim",
+   "opp": "Brian",
+   "score": 109.6,
+   "opp_score": 124.58,
+   "best": 113.0,
+   "projected": 106.34,
+   "zeros": 1
+  },
+  {
+   "week": 9,
+   "team": "Curry Tamale",
+   "opp": "Vince",
+   "score": 81.66,
+   "opp_score": 105.62,
+   "best": 84.16,
+   "projected": 117.93,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Vince",
+   "opp": "Curry Tamale",
+   "score": 105.62,
+   "opp_score": 81.66,
+   "best": 110.08,
+   "projected": 110.46,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Eric",
+   "opp": "Paul",
+   "score": 96.5,
+   "opp_score": 79.48,
+   "best": 99.5,
+   "projected": 104.82,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Paul",
+   "opp": "Eric",
+   "score": 79.48,
+   "opp_score": 96.5,
+   "best": 92.68,
+   "projected": 98.11,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Max",
+   "opp": "Tony",
+   "score": 107.64,
+   "opp_score": 81.18,
+   "best": 121.64,
+   "projected": 111.72,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Tony",
+   "opp": "Max",
+   "score": 81.18,
+   "opp_score": 107.64,
+   "best": 94.28,
+   "projected": 105.89,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Phillip",
+   "opp": "Mickey",
+   "score": 70.92,
+   "opp_score": 110.96,
+   "best": 98.14,
+   "projected": 117.99,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Mickey",
+   "opp": "Phillip",
+   "score": 110.96,
+   "opp_score": 70.92,
+   "best": 126.04,
+   "projected": 112.35,
+   "zeros": 1
+  },
+  {
+   "week": 9,
+   "team": "Vern",
+   "opp": "Brian",
+   "score": 82.26,
+   "opp_score": 86.04,
+   "best": 108.98,
+   "projected": 112.95,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Brian",
+   "opp": "Vern",
+   "score": 86.04,
+   "opp_score": 82.26,
+   "best": 106.38,
+   "projected": 116.87,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Sean",
+   "opp": "Tim",
+   "score": 162.8,
+   "opp_score": 129.2,
+   "best": 182.16,
+   "projected": 121.87,
+   "zeros": 0
+  },
+  {
+   "week": 9,
+   "team": "Tim",
+   "opp": "Sean",
+   "score": 129.2,
+   "opp_score": 162.8,
+   "best": 133.9,
+   "projected": 103.06,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Vince",
+   "opp": "Paul",
+   "score": 130.06,
+   "opp_score": 117.18,
+   "best": 130.06,
+   "projected": 108.21,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Paul",
+   "opp": "Vince",
+   "score": 117.18,
+   "opp_score": 130.06,
+   "best": 129.38,
+   "projected": 104.48,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Tony",
+   "opp": "Curry Tamale",
+   "score": 115.52,
+   "opp_score": 107.76,
+   "best": 117.12,
+   "projected": 91.8,
+   "zeros": 1
+  },
+  {
+   "week": 10,
+   "team": "Curry Tamale",
+   "opp": "Tony",
+   "score": 107.76,
+   "opp_score": 115.52,
+   "best": 121.06,
+   "projected": 110.39,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Mickey",
+   "opp": "Eric",
+   "score": 100.12,
+   "opp_score": 127.12,
+   "best": 115.4,
+   "projected": 117.01,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Eric",
+   "opp": "Mickey",
+   "score": 127.12,
+   "opp_score": 100.12,
+   "best": 128.72,
+   "projected": 106.69,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Brian",
+   "opp": "Max",
+   "score": 125.16,
+   "opp_score": 109.74,
+   "best": 137.76,
+   "projected": 101.02,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Max",
+   "opp": "Brian",
+   "score": 109.74,
+   "opp_score": 125.16,
+   "best": 117.34,
+   "projected": 113.12,
+   "zeros": 1
+  },
+  {
+   "week": 10,
+   "team": "Tim",
+   "opp": "Phillip",
+   "score": 59.28,
+   "opp_score": 143.08,
+   "best": 59.28,
+   "projected": 97.0,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Phillip",
+   "opp": "Tim",
+   "score": 143.08,
+   "opp_score": 59.28,
+   "best": 153.98,
+   "projected": 100.58,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Sean",
+   "opp": "Vern",
+   "score": 148.34,
+   "opp_score": 84.32,
+   "best": 167.22,
+   "projected": 108.94,
+   "zeros": 0
+  },
+  {
+   "week": 10,
+   "team": "Vern",
+   "opp": "Sean",
+   "score": 84.32,
+   "opp_score": 148.34,
+   "best": 90.12,
+   "projected": 106.05,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Tony",
+   "opp": "Vince",
+   "score": 114.16,
+   "opp_score": 103.1,
+   "best": 120.66,
+   "projected": 107.97,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Vince",
+   "opp": "Tony",
+   "score": 103.1,
+   "opp_score": 114.16,
+   "best": 118.1,
+   "projected": 118.57,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Paul",
+   "opp": "Mickey",
+   "score": 99.14,
+   "opp_score": 58.46,
+   "best": 99.14,
+   "projected": 115.42,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Mickey",
+   "opp": "Paul",
+   "score": 58.46,
+   "opp_score": 99.14,
+   "best": 62.76,
+   "projected": 83.73,
+   "zeros": 1
+  },
+  {
+   "week": 11,
+   "team": "Curry Tamale",
+   "opp": "Brian",
+   "score": 86.36,
+   "opp_score": 92.4,
+   "best": 93.36,
+   "projected": 91.86,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Brian",
+   "opp": "Curry Tamale",
+   "score": 92.4,
+   "opp_score": 86.36,
+   "best": 96.3,
+   "projected": 107.31,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Eric",
+   "opp": "Tim",
+   "score": 119.26,
+   "opp_score": 100.68,
+   "best": 119.26,
+   "projected": 105.56,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Tim",
+   "opp": "Eric",
+   "score": 100.68,
+   "opp_score": 119.26,
+   "best": 100.68,
+   "projected": 83.49,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Max",
+   "opp": "Sean",
+   "score": 119.46,
+   "opp_score": 135.3,
+   "best": 121.36,
+   "projected": 116.62,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Sean",
+   "opp": "Max",
+   "score": 135.3,
+   "opp_score": 119.46,
+   "best": 138.6,
+   "projected": 129.55,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Phillip",
+   "opp": "Vern",
+   "score": 91.2,
+   "opp_score": 71.04,
+   "best": 99.8,
+   "projected": 103.78,
+   "zeros": 0
+  },
+  {
+   "week": 11,
+   "team": "Vern",
+   "opp": "Phillip",
+   "score": 71.04,
+   "opp_score": 91.2,
+   "best": 87.7,
+   "projected": 83.35,
+   "zeros": 2
+  },
+  {
+   "week": 12,
+   "team": "Vince",
+   "opp": "Mickey",
+   "score": 65.8,
+   "opp_score": 120.92,
+   "best": 88.9,
+   "projected": 108.05,
+   "zeros": 1
+  },
+  {
+   "week": 12,
+   "team": "Mickey",
+   "opp": "Vince",
+   "score": 120.92,
+   "opp_score": 65.8,
+   "best": 129.92,
+   "projected": 100.94,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Brian",
+   "opp": "Tony",
+   "score": 124.44,
+   "opp_score": 100.36,
+   "best": 136.64,
+   "projected": 107.22,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Tony",
+   "opp": "Brian",
+   "score": 100.36,
+   "opp_score": 124.44,
+   "best": 121.36,
+   "projected": 111.34,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Tim",
+   "opp": "Paul",
+   "score": 96.92,
+   "opp_score": 125.22,
+   "best": 108.62,
+   "projected": 106.33,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Paul",
+   "opp": "Tim",
+   "score": 125.22,
+   "opp_score": 96.92,
+   "best": 133.42,
+   "projected": 103.8,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Sean",
+   "opp": "Curry Tamale",
+   "score": 120.64,
+   "opp_score": 62.7,
+   "best": 140.64,
+   "projected": 124.46,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Curry Tamale",
+   "opp": "Sean",
+   "score": 62.7,
+   "opp_score": 120.64,
+   "best": 90.0,
+   "projected": 108.78,
+   "zeros": 1
+  },
+  {
+   "week": 12,
+   "team": "Vern",
+   "opp": "Eric",
+   "score": 182.8,
+   "opp_score": 125.02,
+   "best": 185.1,
+   "projected": 88.93,
+   "zeros": 1
+  },
+  {
+   "week": 12,
+   "team": "Eric",
+   "opp": "Vern",
+   "score": 125.02,
+   "opp_score": 182.8,
+   "best": 125.02,
+   "projected": 101.47,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Phillip",
+   "opp": "Max",
+   "score": 127.24,
+   "opp_score": 113.14,
+   "best": 132.84,
+   "projected": 112.36,
+   "zeros": 0
+  },
+  {
+   "week": 12,
+   "team": "Max",
+   "opp": "Phillip",
+   "score": 113.14,
+   "opp_score": 127.24,
+   "best": 126.74,
+   "projected": 102.61,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Brian",
+   "opp": "Vince",
+   "score": 74.34,
+   "opp_score": 106.3,
+   "best": 93.16,
+   "projected": 105.32,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Vince",
+   "opp": "Brian",
+   "score": 106.3,
+   "opp_score": 74.34,
+   "best": 107.74,
+   "projected": 102.57,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Mickey",
+   "opp": "Tim",
+   "score": 91.46,
+   "opp_score": 74.28,
+   "best": 95.16,
+   "projected": 102.63,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Tim",
+   "opp": "Mickey",
+   "score": 74.28,
+   "opp_score": 91.46,
+   "best": 86.38,
+   "projected": 96.55,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Tony",
+   "opp": "Sean",
+   "score": 128.2,
+   "opp_score": 101.72,
+   "best": 142.1,
+   "projected": 98.66,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Sean",
+   "opp": "Tony",
+   "score": 101.72,
+   "opp_score": 128.2,
+   "best": 105.82,
+   "projected": 117.21,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Paul",
+   "opp": "Vern",
+   "score": 96.46,
+   "opp_score": 104.46,
+   "best": 107.76,
+   "projected": 96.65,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Vern",
+   "opp": "Paul",
+   "score": 104.46,
+   "opp_score": 96.46,
+   "best": 112.62,
+   "projected": 89.44,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Curry Tamale",
+   "opp": "Phillip",
+   "score": 79.0,
+   "opp_score": 108.2,
+   "best": 96.9,
+   "projected": 112.71,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Phillip",
+   "opp": "Curry Tamale",
+   "score": 108.2,
+   "opp_score": 79.0,
+   "best": 124.2,
+   "projected": 108.15,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Eric",
+   "opp": "Max",
+   "score": 98.32,
+   "opp_score": 105.58,
+   "best": 103.62,
+   "projected": 111.57,
+   "zeros": 0
+  },
+  {
+   "week": 13,
+   "team": "Max",
+   "opp": "Eric",
+   "score": 105.58,
+   "opp_score": 98.32,
+   "best": 109.88,
+   "projected": 105.57,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Vince",
+   "opp": "Tim",
+   "score": 113.9,
+   "opp_score": 120.96,
+   "best": 130.5,
+   "projected": 100.52,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Tim",
+   "opp": "Vince",
+   "score": 120.96,
+   "opp_score": 113.9,
+   "best": 130.26,
+   "projected": 79.67,
+   "zeros": 1
+  },
+  {
+   "week": 14,
+   "team": "Sean",
+   "opp": "Brian",
+   "score": 77.86,
+   "opp_score": 112.58,
+   "best": 83.96,
+   "projected": 117.71,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Brian",
+   "opp": "Sean",
+   "score": 112.58,
+   "opp_score": 77.86,
+   "best": 134.58,
+   "projected": 99.17,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Vern",
+   "opp": "Mickey",
+   "score": 90.48,
+   "opp_score": 120.1,
+   "best": 97.08,
+   "projected": 107.3,
+   "zeros": 1
+  },
+  {
+   "week": 14,
+   "team": "Mickey",
+   "opp": "Vern",
+   "score": 120.1,
+   "opp_score": 90.48,
+   "best": 127.2,
+   "projected": 106.91,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Phillip",
+   "opp": "Tony",
+   "score": 108.54,
+   "opp_score": 72.34,
+   "best": 114.24,
+   "projected": 96.51,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Tony",
+   "opp": "Phillip",
+   "score": 72.34,
+   "opp_score": 108.54,
+   "best": 97.72,
+   "projected": 106.32,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Max",
+   "opp": "Paul",
+   "score": 155.44,
+   "opp_score": 128.18,
+   "best": 155.44,
+   "projected": 116.78,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Paul",
+   "opp": "Max",
+   "score": 128.18,
+   "opp_score": 155.44,
+   "best": 128.18,
+   "projected": 106.18,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Eric",
+   "opp": "Curry Tamale",
+   "score": 118.74,
+   "opp_score": 90.66,
+   "best": 118.74,
+   "projected": 121.94,
+   "zeros": 0
+  },
+  {
+   "week": 14,
+   "team": "Curry Tamale",
+   "opp": "Eric",
+   "score": 90.66,
+   "opp_score": 118.74,
+   "best": 113.96,
+   "projected": 104.03,
+   "zeros": 0
+  }
+ ],
+ "standings": [
+  [
+   "Brian",
+   12,
+   2,
+   0,
+   1544.8400000000001
+  ],
+  [
+   "Phillip",
+   10,
+   4,
+   0,
+   1477.32
+  ],
+  [
+   "Max",
+   9,
+   5,
+   0,
+   1634.8000000000002
+  ],
+  [
+   "Vince",
+   9,
+   5,
+   0,
+   1474.04
+  ],
+  [
+   "Sean",
+   8,
+   6,
+   0,
+   1731.7399999999998
+  ],
+  [
+   "Mickey",
+   7,
+   7,
+   0,
+   1374.32
+  ],
+  [
+   "Eric",
+   6,
+   8,
+   0,
+   1499.4399999999998
+  ],
+  [
+   "Vern",
+   6,
+   8,
+   0,
+   1442.84
+  ],
+  [
+   "Curry Tamale",
+   6,
+   8,
+   0,
+   1349.22
+  ],
+  [
+   "Tony",
+   5,
+   9,
+   0,
+   1260.1
+  ],
+  [
+   "Tim",
+   4,
+   10,
+   0,
+   1366.72
+  ],
+  [
+   "Paul",
+   2,
+   12,
+   0,
+   1403.5400000000002
+  ]
+ ]
+}
