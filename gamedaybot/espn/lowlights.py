@@ -230,9 +230,9 @@ def clown_history(h, team, games, w, l, t):
     clowns = h.true_clowns()
     own = [y for y, k, *_ in clowns if k == key]
     if own:
-        lines.append(f'🤡 Clown #{len(own) + 1} (also {history._years(own)})')
+        lines.append(f'🤡 Career clown titles: {len(own) + 1} ({history._years(own + [h.league.year])})')
     elif clowns:
-        lines.append('🤡 First-ever clown title')
+        lines.append('🤡 First career clown title')
 
     # Where this record ranks among every regular season in league history.
     pct = (w + 0.5 * t) / max(1, w + l + t)
