@@ -484,20 +484,31 @@ def get_power_rankings(league, week=None):
     # Convert normalized previous rankings to a dictionary for easy lookup
     previous_rankings_dict = {util.owner_name(team): score for score, team in normalized_previous_rankings}
 
-    # Prepare the output string
-    rankings_text = ['Power Rankings (Playoff %)']
+    # Prepare the output: one block per team.
+    reg = league.settings.reg_season_count
+    in_playoffs = week > reg or league.current_week - 1 >= reg
+    n_playoff = getattr(league.settings, 'playoff_team_count', 0) or 0
+    rankings_text = ['💪 POWER RANKINGS', f'After Week {week}']
+    rank = 0
     for normalized_current_score, current_team in normalized_current_rankings:
-        team_abbrev = util.owner_name(current_team)
-        rank_change_text = ''
-
-        # Check if the team was present in the normalized previous rankings
-        if team_abbrev in previous_rankings_dict:
-            previous_score = previous_rankings_dict[team_abbrev]
-            rank_change_percent = ((float(normalized_current_score) - float(previous_score)) / float(previous_score)) * 100
-            rank_change_emoji = p_rank_up_emoji if rank_change_percent > 0 else p_rank_down_emoji if rank_change_percent < 0 else p_rank_same_emoji
-            rank_change_text = f"[{rank_change_emoji}{abs(rank_change_percent):4.1f}%]"
-
-        rankings_text.append(f"{normalized_current_score}{rank_change_text} ({current_team.playoff_pct:4.1f}) - {team_abbrev}")
+        seed = getattr(current_team, 'standing', 0) or 0
+        if in_playoffs and n_playoff and not (1 <= seed <= n_playoff):
+            continue        # playoffs: only the playoff bracket
+        rank += 1
+        name = util.owner_name(current_team)
+        change = 'new'
+        if name in previous_rankings_dict:
+            previous_score = previous_rankings_dict[name]
+            pct = ((float(normalized_current_score) - float(previous_score)) / float(previous_score)) * 100
+            if round(pct, 1) > 0:
+                change = f'{p_rank_up_emoji} Up {pct:.1f}%'
+            elif round(pct, 1) < 0:
+                change = f'{p_rank_down_emoji} Down {abs(pct):.1f}%'
+            else:
+                change = f'{p_rank_same_emoji} No change'
+        extra = f'{seed} seed' if in_playoffs else f'Playoff odds {current_team.playoff_pct:.0f}%'
+        rankings_text += ['', f'▶️ {rank}. {name} · {normalized_current_score}',
+                          f'  • {change} from last week · {extra}']
 
     return '\n'.join(rankings_text)
 

@@ -114,7 +114,7 @@ def awards(league, games):
     low = min(games, key=lambda g: g['score'])
     lows = [g for g in games if g['score'] == low['score']]
     out.append(('💩 ROCK BOTTOM', ' & '.join(f"{util.owner_name(g['team'])}: {g['score']:.2f} in Week {g['week']}"
-                                            for g in lows)))
+                                            for g in lows) + ', the lowest score by any team this season'))
 
     # 2. Bench Warmer: most points left on the bench
     bench = {t: sum(g['best'] - g['score'] for g in gs) for t, gs in by_team.items()}
@@ -277,21 +277,48 @@ def clown_history(h, team, games, w, l, t):
     return lines
 
 
+def _points_vs_average(league, games, team):
+    """Bullets comparing the team's points for and against with the league average."""
+    totals = {}
+    for g in games:
+        row = totals.setdefault(g['team'], [0.0, 0.0])
+        row[0] += g['score']
+        row[1] += g['opp_score']
+    if team not in totals or not totals:
+        return []
+    avg_for = sum(r[0] for r in totals.values()) / len(totals)
+    avg_against = sum(r[1] for r in totals.values()) / len(totals)
+    pf, pa = totals[team]
+
+    def vs(value, avg):
+        diff = value - avg
+        if abs(diff) < 0.005:
+            return 'right at the league avg'
+        return f"{abs(diff):,.2f} {'above' if diff > 0 else 'below'} the league avg of {avg:,.2f}"
+    return [f'  • Points for: {pf:,.2f} ({vs(pf, avg_for)})',
+            f'  • Points against: {pa:,.2f} ({vs(pa, avg_against)})']
+
+
 def coronation(league, games, past=None):
     team, w, l, t, pts = clown(league, games)
     name = util.owner_name(team)
     record = f'{w}-{l}' + (f'-{t}' if t else '')
-    lines = ['👑🤡 AND NOW... 🤡👑', f'Your {league.year} Clown of the Season is...', '', f'🤡 {name.upper()} 🤡',
-             f'{record} with {pts:,.2f} points', '']
+    lines = ['👑🤡 AND NOW... 🤡👑', f'Your {league.year} Clown of the Year is...', '', f'🤡 {name.upper()} 🤡',
+             f'  • Record: {record}'] + _points_vs_average(league, games, team) + ['']
     try:
         h = past or history.History(league, current_weeks=0)
         if h.has_history:
-            lines += clown_history(h, team, games, w, l, t) + ['']
+            stats = clown_history(h, team, games, w, l, t)
+            if stats:
+                lines += ['📊 By the numbers'] + [f'  • {x}' for x in stats] + ['']
             recent = [(y, k) for y, k, *_ in reversed(h.true_clowns())][:3]
             if recent:
-                lines.append('Joins ' + ', '.join(f'{h.name(k)} ({history._y(y)})' for y, k in recent) + '.')
+                past = [f'{h.name(k)} ({history._y(y)})' for y, k in recent]
+                listed = past[0] if len(past) == 1 else ', '.join(past[:-1]) + ' and ' + past[-1]
+                lines.append(f'Joins former Clown of the Year winners {listed}.')
     except Exception:
         pass
+    lines.append('People never forget.')
     lines.append('Wear the paint with pride. 🎈')
     return history._footnote('\n'.join(lines))
 
@@ -313,7 +340,8 @@ def media_url(rel_path):
         repo = os.environ.get('GITHUB_REPOSITORY')
         if not repo:
             return None
-        base = f'https://cdn.jsdelivr.net/gh/{repo}@master/'
+        # Pin to the exact commit being run (GITHUB_SHA), so a cached old copy is never served.
+        base = f"https://cdn.jsdelivr.net/gh/{repo}@{os.environ.get('GITHUB_SHA') or 'master'}/"
     return base.rstrip('/') + '/' + rel_path
 
 
@@ -321,18 +349,26 @@ def clown_media(league, team):
     """
     Media posts for the coronation, from files in the repo:
       media/photos/<owner name>.jpg               (e.g. media/photos/paul.jpg)
-      media/clownies/<year>/season_replay.mp4     (the clown's season replay video)
+      media/clownies/<year>/clown_of_the_year.mp4 (the clown's season replay video)
     """
     name = util.owner_name(team)
     posts = []
     photo = f'media/photos/{_slug(name)}.jpg'
     if os.path.exists(os.path.join(REPO_ROOT, photo)):
-        posts.append({'text': f'📸 Your {league.year} Clown of the Season: {name} 🤡',
+        posts.append({'text': f'📸 Your {league.year} Clown of the Year: {name} 🤡',
                       'image': os.path.join(REPO_ROOT, photo), 'link': media_url(photo)})
-    video = f'media/clownies/{league.year}/season_replay.mp4'
+    video = f'media/clownies/{league.year}/clown_of_the_year.mp4'
     if os.path.exists(os.path.join(REPO_ROOT, video)) and media_url(video):
         posts.append({'text': f"🎬 {name}'s {league.year} season, one loss at a time:", 'link': media_url(video)})
     return posts
+
+
+def _award_block(title, line):
+    """An award as a header and bullets: who won it, then what they did."""
+    who, _, what = line.partition(': ')
+    if not what:
+        return f'{title}\n  • {line}\n'
+    return f'{title}\n  • {who}\n  • {what[0].upper() + what[1:]}\n'
 
 
 def get_clownies(league, games=None, past=None):
@@ -349,8 +385,8 @@ def get_clownies(league, games=None, past=None):
     items = awards(league, games)
     header = [f'🤡🏆 THE {league.year} CLOWNIES 🏆🤡', 'End of Regular Season Lowlight Awards', '']
     half = (len(items) + 1) // 2
-    first = header + [f'{title}\n{line}\n' for title, line in items[:half]]
-    second = [f'{title}\n{line}\n' for title, line in items[half:]]
+    first = header + [_award_block(title, line) for title, line in items[:half]]
+    second = [_award_block(title, line) for title, line in items[half:]]
     messages = ['\n'.join(first).strip(), '\n'.join(second).strip(), coronation(league, games, past)]
     try:
         messages += clown_media(league, clown(league, games)[0])

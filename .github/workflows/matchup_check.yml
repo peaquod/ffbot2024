@@ -21,6 +21,9 @@ jobs:
       - run: pip install requests
       - run: pip install -r requirements.txt && python tmp_check/rehearsal.py
       - run: |
+          curl -sSL -o /tmp/v -D - "https://cdn.jsdelivr.net/gh/peaquod/ffbot2024@af2d0b12088283c40c2dba233a42b98de1b1f666/media/clownies/2026/clown_of_the_year.mp4" | grep -i -E "^HTTP|^content-type" > tmp_check/link.txt
+          echo "bytes $(stat -c %s /tmp/v)" >> tmp_check/link.txt
+      - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tmp_check/rehearsal.json && git commit -m "Save rehearsal" && git push
+          git add tmp_check/rehearsal.json tmp_check/link.txt && git commit -m "Save rehearsal" && git push

@@ -633,27 +633,27 @@ def _playoff_history(league, h, matchups):
         a, b = m.home_team, m.away_team
         ka, kb = h.team_key(a), h.team_key(b)
         na, nb = util.owner_name(a), util.owner_name(b)
-        lines += ['', f'{na} ({a.standing}) vs {nb} ({b.standing})']
+        lines += ['', f'▶️ {na} ({a.standing}) vs {nb} ({b.standing})']
         meetings = h.playoff_meetings(ka, kb)
         if meetings:
             wa = sum(1 for _, k in meetings if k == ka)
             wb = len(meetings) - wa
             years = _years(y for y, _ in meetings)
             if wa == wb:
-                lines.append(f'  Playoffs: tied {wa}-{wb} ({years})')
+                lines.append(f'  • Playoffs: tied {wa}-{wb} ({years})')
             else:
                 lead, lw, ll = (na, wa, wb) if wa > wb else (nb, wb, wa)
-                lines.append(f'  Playoffs: {lead} leads {lw}-{ll} ({years})')
+                lines.append(f'  • Playoffs: {lead} leads {lw}-{ll} ({years})')
         else:
-            lines.append('  Playoffs: first playoff meeting')
+            lines.append('  • Playoffs: first playoff meeting')
         ra, rb, rt = h.head_to_head(ka, kb)
         if ra + rb + rt:
             if ra == rb:
-                lines.append(f'  Reg. season: tied {_record(ra, rb, rt)}')
+                lines.append(f'  • Reg. season: tied {_record(ra, rb, rt)}')
             else:
                 lead, lw, ll = (na, ra, rb) if ra > rb else (nb, rb, ra)
-                lines.append(f'  Reg. season: {lead} leads {_record(lw, ll, rt)}')
-        lines.append(f'  Playoff records: {rec(a)} · {rec(b)}')
+                lines.append(f'  • Reg. season: {lead} leads {_record(lw, ll, rt)}')
+        lines.append(f'  • Playoff records: {rec(a)} · {rec(b)}')
     if byes:
         lines.append('')
         for t in sorted(byes, key=lambda t: t.standing):
@@ -661,7 +661,7 @@ def _playoff_history(league, h, matchups):
             k = h.team_key(t)
             rings = ' ' + '🏆' * titles[k] if titles.get(k) else ''
             tail = f'playoff record {w}-{l}{rings}' if w + l else 'no playoff games yet'
-            lines.append(f'{util.owner_name(t)} ({t.standing}): BYE 😴 · {tail}')
+            lines.append(f'▶️ {util.owner_name(t)} ({t.standing}): BYE 😴 · {tail}')
     return '\n'.join(lines)
 
 
