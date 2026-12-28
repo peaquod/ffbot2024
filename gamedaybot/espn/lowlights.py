@@ -341,7 +341,9 @@ def media_url(rel_path):
         if not repo:
             return None
         # Pin to the exact commit being run (GITHUB_SHA), so a cached old copy is never served.
-        base = f"https://cdn.jsdelivr.net/gh/{repo}@{os.environ.get('GITHUB_SHA') or 'master'}/"
+        # MEDIA_SHA is the commit that added a freshly rendered video during this run.
+        sha = os.environ.get('MEDIA_SHA') or os.environ.get('GITHUB_SHA') or 'master'
+        base = f"https://cdn.jsdelivr.net/gh/{repo}@{sha}/"
     return base.rstrip('/') + '/' + rel_path
 
 
