@@ -223,7 +223,7 @@ def runner_up_roast(league, s, h=None):
         return ''
     name = util.owner_name(loser)
     margin = final['score'] - final['opp_score']
-    lines = ['🥈 THE FIRST LOSER 🥈', f'Somebody had to lose. {name}, come on down.', '',
+    lines = ['🥈 SO CLOSE 🥈', f'Somebody had to lose. {name}, come on down.', '',
              f"  • Lost the championship to {util.owner_name(s['champ'])} by {margin:.2f}"]
     mine = [g['score'] for g in s['games'] if g['team'] is loser]
     if mine:
@@ -263,7 +263,7 @@ def runner_up_roast(league, s, h=None):
                 lines.append('  • 🏆 Career titles: still 0')
     except Exception:
         pass
-    lines += ['', 'Second place is just the first loser. So close. Not close enough. 🥈']
+    lines += ['', 'So close. Not close enough. Second place is just the first loser. 🥈']
     return history._footnote('\n'.join(lines))
 
 
