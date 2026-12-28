@@ -102,3 +102,12 @@ def test_tuesday_evening_slot_posts_it_once(monkeypatch):
     assert sent[0].startswith('🏆🎊 THE CORONATION') and len(sent) == 3
     bot.espn_bot('champion_report_if_due')  # a second run that week posts nothing more
     assert len(sent) == 3
+
+
+def test_so_close_but_not_really_for_a_blowout(monkeypatch):
+    lg, _ = load()
+    assert champion.runner_up_roast(lg, champion.champion_season(lg)).startswith('🥈 SO CLOSE 🥈')   # by 6.50
+    monkeypatch.setattr(champion, 'BLOWOUT', 5)
+    roast = champion.runner_up_roast(lg, champion.champion_season(lg))
+    assert roast.startswith('🥈 SO CLOSE... BUT NOT REALLY 🥈')
+    assert roast.endswith('Not even close. Second place is just the first loser. 🥈')
