@@ -118,3 +118,55 @@ def test_bot_saves_the_award_after_posting(monkeypatch):
     bot.espn_bot('get_final')
     assert 'THE JOHN WAYNE GACY MEDAL' in sent[0] and 'inaugural' in sent[0]
     assert [e['week'] for e in awards.load()['gacy']] == [3]
+
+
+def dst(name, pts, slot='FA', bye=False):
+    return NS(name=name, position='D/ST', slot_position=slot, points=pts, projected_points=0 if bye else 6,
+              eligibleSlots=['D/ST'], game_played=0 if bye else 100, injuryStatus='ACTIVE', on_bye_week=bye)
+
+
+BOB_DST = FULL_BOB + [dst('Bills D/ST', 8, slot='D/ST')]
+
+
+def defense_league(ann, free_agents):
+    lg = league_with(ann, BOB_DST)
+    lg.free_agents = lambda week=None, size=50, position=None: free_agents
+    return lg
+
+
+ANN_NO_DST = [p('Q1', 'QB', 'QB', 22), p('R1', 'RB', 'RB', 22), p('W1', 'WR', 'WR', 22), p('F1', 'RB', 'RB/WR/TE', 20)]
+# Ann 86 vs Bob 88: any defense scoring more than 2 wins it.
+
+
+def test_empty_defense_any_other_defense_would_have_won():
+    lg = defense_league(ANN_NO_DST, [dst('Jets D/ST', 4), dst('Rams D/ST', 11), dst('Bears D/ST', 0, bye=True)])
+    lines = espn.get_missing_person_trophy(lg, 1)[1]
+    assert lines[1:5] == ['Ann lost to Bob by 2.00', 'Left the D/ST spot empty',
+                          'Ann could have started literally any other defense in the NFL and won',
+                          '3 of 3 defenses that played would have won it (100%)']
+
+
+def test_empty_defense_except_the_ones_that_went_negative():
+    lg = defense_league(ANN_NO_DST, [dst('Jets D/ST', -3), dst('Rams D/ST', 11), dst('Giants D/ST', -1),
+                                     dst('Bears D/ST', 0, bye=True)])
+    lines = espn.get_missing_person_trophy(lg, 1)[1]
+    assert lines[2:5] == ['Left the D/ST spot empty',
+                          'Ann could have started literally any other defense in the NFL and won, '
+                          'except Jets D/ST (-3.00) and Giants D/ST (-1.00)',
+                          '2 of 4 defenses that played would have won it (50%)']
+
+
+def test_defense_on_bye_with_another_missing_player():
+    ann = [p('Q1', 'QB', 'QB', 22), p('R1', 'RB', 'RB', 22), p('Ja Bye', 'WR', 'WR', 0, proj=0, played=0),
+           p('F1', 'RB', 'RB/WR/TE', 22), dst('Bears D/ST', 0, slot='D/ST', bye=True), p('Bench WR', 'WR', 'BE', 18)]
+    lg = defense_league(ann, [dst('Jets D/ST', 2), dst('Rams D/ST', 11)])      # needs more than 4
+    lines = espn.get_missing_person_trophy(lg, 1)[1]
+    assert "Started Bears D/ST (D/ST), who didn't play" in lines
+    assert 'Bench WR (18.00) sat on the bench' in lines
+    assert ('Ann could have started literally any other defense in the NFL and won, except Jets D/ST (2.00)'
+            in lines)
+
+
+def test_no_gacy_when_no_available_defense_was_enough():
+    lg = defense_league(ANN_NO_DST, [dst('Jets D/ST', -3)])               # Bills (8) was rostered by Bob
+    assert espn.get_missing_person_trophy(lg, 1) == []
