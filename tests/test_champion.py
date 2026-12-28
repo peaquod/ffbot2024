@@ -54,7 +54,7 @@ def test_report_posts():
     assert crown.endswith('The fetti is yours. Bow down. 🍾')
     assert "🫣 BUT LET'S BE HONEST..." in honest
     assert '  • 🥶 Worst week: 66.62 in a Week 4 loss to Phillip' in honest
-    assert roast.startswith('🥈 THE BRIDESMAID 🥈\nSomebody had to lose. Sean, come on down.')
+    assert roast.startswith('🥈 THE FIRST LOSER 🥈\nSomebody had to lose. Sean, come on down.')
     assert '  • Lost the championship to Brian by 6.50' in roast
     assert 'Samaje Perine (30.10) watched from the bench' in roast
 
