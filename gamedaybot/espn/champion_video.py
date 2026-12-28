@@ -1,0 +1,566 @@
+"""
+The champion's season highlight video (1080x1920, ~50 s): the intro, one scene per week
+(wins, the occasional L, the playoff run) and a finale with the final record, the season's
+stats and the crowning. Rendered in GitHub Actions the Tuesday after the championship and
+saved to media/champions/<year>/champion.mp4.
+
+Needs Pillow, numpy, ffmpeg and the Inter and Noto Color Emoji fonts
+(apt: fonts-inter fonts-noto-color-emoji ffmpeg).
+
+    python -m gamedaybot.espn.champion_video --check "<slot, function or cron>"   # prints due=true/false
+    python -m gamedaybot.espn.champion_video --render
+"""
+import glob
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+import tempfile
+import wave
+
+W, H, FPS = 1080, 1920, 30
+GOLD = (255, 200, 40)
+_fonts, _emoji = {}, {}
+
+
+def _find(pattern):
+    hits = glob.glob(pattern, recursive=True)
+    return hits[0] if hits else None
+
+
+def font(size, weight='Black'):
+    from PIL import ImageFont
+    k = (size, weight)
+    if k not in _fonts:
+        path = _find(f'/usr/share/fonts/**/Inter-{weight}.otf') or _find(f'/usr/share/fonts/**/Inter-{weight}.ttf')
+        _fonts[k] = ImageFont.truetype(path, size) if path else ImageFont.load_default(size)
+    return _fonts[k]
+
+
+def emoji(ch, size):
+    from PIL import Image, ImageDraw, ImageFont
+    if (ch, size) not in _emoji:
+        path = _find('/usr/share/fonts/**/NotoColorEmoji.ttf')
+        im = Image.new('RGBA', (160, 160), (0, 0, 0, 0))
+        if path:
+            ImageDraw.Draw(im).text((10, 10), ch, font=ImageFont.truetype(path, 109), embedded_color=True)
+        box = im.getbbox()
+        if not box:
+            im, box = Image.new('RGBA', (10, 10), (0, 0, 0, 0)), (0, 0, 10, 10)
+        im = im.crop(box)
+        _emoji[(ch, size)] = im.resize((size, max(1, int(size * im.height / im.width))), Image.LANCZOS)
+    return _emoji[(ch, size)]
+
+
+def text_w(t, f):
+    b = f.getbbox(t)
+    return b[2] - b[0]
+
+
+def fit_font(t, max_w, start, weight='Black'):
+    s = start
+    while s > 30 and text_w(t, font(s, weight)) > max_w:
+        s -= 4
+    return font(s, weight)
+
+
+def center_text(d, y, t, f, fill, shadow=True):
+    x = (W - text_w(t, f)) // 2
+    if shadow:
+        d.text((x + 6, y + 6), t, font=f, fill=(0, 0, 0, 150))
+    d.text((x, y), t, font=f, fill=fill)
+
+
+def gradient(top, bottom):
+    from PIL import Image
+    g = Image.new('RGB', (1, H))
+    for y in range(H):
+        a = y / (H - 1)
+        g.putpixel((0, y), tuple(int(top[i] * (1 - a) + bottom[i] * a) for i in range(3)))
+    return g.resize((W, H)).convert('RGBA')
+
+
+CONFETTI = [(255, 200, 40), (255, 235, 140), (255, 255, 255), (255, 150, 60), (120, 200, 255)]
+
+
+def confetti_layer(seed, n=90, alpha=(80, 200)):
+    from PIL import Image, ImageDraw
+    rnd = random.Random(seed)
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    for _ in range(n):
+        x, y, s = rnd.randrange(W), rnd.randrange(H), rnd.randrange(8, 20)
+        d.rectangle((x, y, x + s, y + s // 2), fill=rnd.choice(CONFETTI) + (rnd.randrange(*alpha),))
+    return lay
+
+
+def background(seed, kind):
+    """Gold for wins, brighter for the title game, cool slate for the L's."""
+    from PIL import Image, ImageDraw
+    if kind == 'L':
+        bg = gradient((40, 48, 66), (10, 12, 20))
+    elif kind == 'CHAMP':
+        bg = gradient((150, 105, 10), (30, 18, 4))
+    else:
+        bg = gradient((90, 62, 8), (14, 10, 4))
+    rays = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rays)
+    cx, cy = W // 2, 900
+    for k in range(18):
+        a0 = k * 2 * math.pi / 18
+        a1 = a0 + math.pi / 36
+        rd.polygon([(cx, cy), (cx + 2400 * math.cos(a0), cy + 2400 * math.sin(a0)),
+                    (cx + 2400 * math.cos(a1), cy + 2400 * math.sin(a1))],
+                   fill=(255, 255, 255, 8 if kind == 'L' else 16))
+    bg = Image.alpha_composite(bg, rays)
+    if kind != 'L':
+        bg = Image.alpha_composite(bg, confetti_layer(seed, 70, (40, 110)))
+    return bg
+
+
+def stamp(label, color):
+    from PIL import Image, ImageDraw
+    f = fit_font(label, 760, 230)
+    im = Image.new('RGBA', (text_w(label, f) + 120, 340), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((10, 10, im.width - 10, im.height - 10), radius=40, outline=color, width=22)
+    d.text((im.width // 2, im.height // 2 + 8), label, font=f, fill=color, anchor='mm')
+    return im.rotate(-8, expand=True, resample=Image.BICUBIC)
+
+
+def pill(label):
+    from PIL import Image, ImageDraw
+    lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(lay)
+    f = font(46, 'Black')
+    w = text_w(label, f) + 100
+    d.rounded_rectangle(((W - w) // 2, 1745, (W + w) // 2, 1835), radius=45, fill=(0, 0, 0, 170))
+    d.text((W // 2, 1790), label, font=f, fill=(255, 255, 255), anchor='mm')
+    return lay
+
+
+def week_facts(w, name):
+    """[(emoji, title, subtitle, highlight)] for one week."""
+    won = w['score'] > w['opp_score']
+    margin = abs(w['score'] - w['opp_score'])
+    out = []
+    if won:
+        top = w['starters'][0] if w['starters'] else None
+        if top:
+            out.append(('🔥', f"{top['name']}: {top['pts']:.1f}", f'carried {name}', False))
+        tag = 'Never in doubt' if margin > 30 else 'Ice in the veins' if margin < 5 else 'Handled business'
+        out.append(('💪', f'Won by {margin:.2f}', tag, False))
+        if not w['playoff'] and w['score'] < w.get('median', 0):
+            out.append(('🍀', 'BELOW-MEDIAN SCORE', 'A win is a win', True))
+    else:
+        out.append(('🫣', "EVEN CHAMPS TAKE L'S", f'Lost by {margin:.2f}', False))
+        dud = w['starters'][-1] if w['starters'] else None
+        if dud:
+            out.append(('🤡', f"{dud['name']}: {dud['pts']:.1f}", 'What was that?', False))
+        if w['best'] > w['opp_score'] and w['bench']:
+            b = w['bench'][0]
+            out.append(('🪑', 'HIS BENCH WOULD HAVE WON', f"{b['name']} sat with {b['pts']:.1f}", True))
+    return out
+
+
+def week_layers(w, name, final_week, pill_before, pill_after):
+    from PIL import Image, ImageDraw
+    won = w['score'] > w['opp_score']
+    title_game = w['week'] == final_week
+    kind = 'CHAMP' if title_game else 'W' if won else 'L'
+    base = background(w['week'], kind)
+    d = ImageDraw.Draw(base)
+    center_text(d, 150, w['label'], fit_font(w['label'], 960, 120), GOLD if w['playoff'] else (255, 255, 255))
+    vs = f"vs {w['opp'].upper()}"
+    center_text(d, 290, vs, fit_font(vs, 900, 70, 'ExtraBold'), (255, 255, 255, 210))
+    d.rounded_rectangle((90, 420, W - 90, 700), radius=36, fill=(0, 0, 0, 130))
+    d.text((150, 470), name.upper(), font=fit_font(name.upper(), 380, 56, 'ExtraBold'), fill=(255, 255, 255))
+    d.text((150, 560), f"{w['score']:.2f}", font=font(96), fill=GOLD if won else (190, 200, 220))
+    on = w['opp'].upper()
+    of = fit_font(on, 380, 56, 'ExtraBold')
+    d.text((W - 150 - text_w(on, of), 470), on, font=of, fill=(255, 255, 255))
+    os_ = f"{w['opp_score']:.2f}"
+    d.text((W - 150 - text_w(os_, font(96)), 560), os_, font=font(96), fill=(255, 255, 255, 200))
+
+    facts = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    fd = ImageDraw.Draw(facts)
+    y = 1110
+    for em, title, sub, hot in week_facts(w, name):
+        fd.rounded_rectangle((80, y, W - 80, y + 175), radius=30, fill=GOLD + (235,) if hot else (0, 0, 0, 150))
+        facts.alpha_composite(emoji(em, 90), (120, y + 42))
+        fd.text((260, y + 24), title, font=fit_font(title, W - 80 - 260 - 40, 58), fill=(30, 18, 0) if hot else (255, 255, 255))
+        fd.text((260, y + 104), sub, font=font(42, 'SemiBold'), fill=(50, 32, 0) if hot else (255, 255, 255, 210))
+        y += 200
+    label = 'CHAMPS' if title_game else 'WIN' if won else 'L'
+    st = stamp(label, GOLD if won else (170, 182, 205))
+    return base, facts, st, pill(pill_before), pill(pill_after)
+
+
+def week_frame(layers, i):
+    from PIL import Image
+    base, facts, st, before, after = layers
+    frame = base.copy()
+    if i >= 8:
+        t = min(1.0, (i - 8) / 6)
+        scale = 2.4 - 1.4 * (1 - (1 - t) ** 3)
+        s = st.resize((int(st.width * scale), int(st.height * scale)), Image.BILINEAR)
+        alpha = min(1.0, (i - 8) / 3)
+        if alpha < 1:
+            s.putalpha(s.getchannel('A').point(lambda a: int(a * alpha)))
+        shake = (random.Random(i).randint(-12, 12), random.Random(i * 7).randint(-12, 12)) if 14 <= i < 20 else (0, 0)
+        frame.alpha_composite(s, ((W - s.width) // 2 + shake[0], 915 - s.height // 2 + shake[1]))
+    if i >= 18:
+        a = min(1.0, (i - 18) / 8)
+        f = facts if a >= 1 else Image.blend(Image.new('RGBA', facts.size, (0, 0, 0, 0)), facts, a)
+        frame.alpha_composite(f, (0, int(60 * (1 - a))))
+    frame.alpha_composite(after if i >= 14 else before)
+    return frame
+
+
+def bye_frame(w, i):
+    from PIL import ImageDraw
+    bg = background(w['week'], 'W')
+    d = ImageDraw.Draw(bg)
+    center_text(d, 150, w['label'], fit_font(w['label'], 960, 120), GOLD)
+    t = min(1.0, i / 10)
+    e = emoji('😴', int(340 * (0.5 + 0.5 * t)))
+    bg.alpha_composite(e, ((W - e.width) // 2, 820 - e.height // 2))
+    center_text(d, 1080, 'BYE', font(220), GOLD)
+    if i >= 12:
+        center_text(d, 1380, 'Top seed. Feet up.', font(64, 'ExtraBold'), (255, 255, 255))
+    return bg
+
+
+def polaroid(photo, width, angle):
+    from PIL import Image, ImageDraw, ImageFilter
+    ph = photo.resize((width, int(width * photo.height / photo.width)), Image.LANCZOS)
+    pad = int(width * 0.05)
+    card = Image.new('RGBA', (ph.width + 2 * pad, ph.height + pad + int(width * 0.08)), (250, 248, 240, 255))
+    card.paste(ph, (pad, pad))
+    shadow = Image.new('RGBA', (card.width + 60, card.height + 60), (0, 0, 0, 0))
+    ImageDraw.Draw(shadow).rectangle((30, 40, card.width + 30, card.height + 40), fill=(0, 0, 0, 140))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(18))
+    shadow.alpha_composite(card, (30, 30))
+    return shadow.rotate(angle, expand=True, resample=Image.BICUBIC)
+
+
+def _crop_portrait(photo, ratio=1.2):
+    """Crops to a portrait (height = ratio x width), keeping the top of the photo (faces)."""
+    w, h = photo.size
+    if h / w > ratio:
+        return photo.crop((0, 0, w, int(w * ratio)))
+    nw = int(h / ratio)
+    x = (w - nw) // 2
+    return photo.crop((x, 0, x + nw, h))
+
+
+def intro_frame(name, year, n_weeks, card, i):
+    from PIL import ImageDraw
+    bg = gradient((80, 56, 8), (12, 8, 2))
+    bg.alpha_composite(confetti_layer(1, 110))
+    d = ImageDraw.Draw(bg)
+    t = min(1.0, i / 12)
+    sc = 0.5 + 0.5 * (1 - (1 - t) ** 3)
+    if card is not None:
+        pc = card.resize((int(card.width * sc), int(card.height * sc)))
+        bg.alpha_composite(pc, ((W - pc.width) // 2, 640 - pc.height // 2))
+        y0 = 1290
+    else:
+        e = emoji('🏆', int(420 * sc))
+        bg.alpha_composite(e, ((W - e.width) // 2, 600 - e.height // 2))
+        y0 = 900
+    if i >= 14:
+        a = int(255 * min(1.0, (i - 14) / 8))
+        center_text(d, y0, f'THE {year} SEASON OF', font(70, 'ExtraBold'), (255, 255, 255, a), shadow=False)
+    if i >= 24:
+        a = int(255 * min(1.0, (i - 24) / 6))
+        center_text(d, y0 + 90, name.upper(), fit_font(name.upper(), 960, 240), GOLD + (a,), shadow=False)
+    if i >= 40:
+        a = int(255 * min(1.0, (i - 40) / 8))
+        center_text(d, y0 + 390, f'a championship in {n_weeks} weeks', font(58, 'SemiBold'), (255, 255, 255, a),
+                    shadow=False)
+    return bg
+
+
+class Rain:
+    """Falling confetti for the finale."""
+    def __init__(self, n=160, seed=7):
+        rnd = random.Random(seed)
+        self.p = [(rnd.randrange(W), rnd.randrange(-H, 0), rnd.uniform(9, 22), rnd.randrange(10, 22),
+                   rnd.choice(CONFETTI), rnd.uniform(0, 6.28)) for _ in range(n)]
+
+    def draw(self, img, i):
+        from PIL import ImageDraw
+        d = ImageDraw.Draw(img)
+        for x, y0, v, s, c, ph in self.p:
+            y = (y0 + v * i) % (H + 200) - 100
+            xx = x + 30 * math.sin(ph + i / 9)
+            h = max(2, int(s / 2 * abs(math.cos(ph + i / 6))))
+            d.rectangle((xx, y, xx + s, y + h), fill=c + (230,))
+
+
+def finale_frame(name, year, record, playoff_record, stats, i, card=None, rain=None):
+    from PIL import Image, ImageDraw
+    bg = gradient((120, 84, 10), (16, 10, 2))
+    d = ImageDraw.Draw(bg)
+    center_text(d, 110, 'FINAL RECORD', font(80, 'ExtraBold'), (255, 255, 255))
+    t = min(1.0, i / 8)
+    center_text(d, 210 - int(60 * (1 - t)), record, font(int(260 * (1.5 - 0.5 * t))), GOLD)
+    center_text(d, 500, f'+ {playoff_record} IN THE PLAYOFFS', font(56, 'ExtraBold'), (255, 255, 255))
+    y = 610
+    for k, (em, line) in enumerate(stats):
+        start = 18 + k * 14
+        if i < start:
+            break
+        a = min(1.0, (i - start) / 6)
+        box = Image.new('RGBA', (W, 140), (0, 0, 0, 0))
+        bd = ImageDraw.Draw(box)
+        bd.rounded_rectangle((70, 0, W - 70, 124), radius=30, fill=(0, 0, 0, 150))
+        box.alpha_composite(emoji(em, 72), (105, 26))
+        bd.text((220, 62), line, font=fit_font(line, W - 70 - 220 - 30, 46, 'ExtraBold'), fill=(255, 255, 255), anchor='lm')
+        if a < 1:
+            box.putalpha(box.getchannel('A').point(lambda v: int(v * a)))
+        bg.alpha_composite(box, (int(80 * (1 - a)), y))
+        y += 138
+    crown_at = 18 + len(stats) * 14 + 10
+    if i >= crown_at:
+        t = min(1.0, (i - crown_at) / 10)
+        sc = 0.5 + 0.5 * (1 - (1 - t) ** 3)
+        if card is not None:
+            pc = card.resize((int(card.width * sc), int(card.height * sc)), Image.BILINEAR)
+            px, py = (W - pc.width) // 2, 1545 - pc.height // 2
+            bg.alpha_composite(pc, (px, py))
+            k = emoji('👑', int(150 * sc))
+            bg.alpha_composite(k, ((W - k.width) // 2, py - int(k.height * 0.45)))
+            tr = emoji('🏆', int(150 * sc))
+            bg.alpha_composite(tr, (px + pc.width - int(tr.width * 0.6), py + pc.height - int(tr.height * 0.9)))
+        else:
+            tr = emoji('🏆', int(250 * sc))
+            bg.alpha_composite(tr, ((W - tr.width) // 2, 1530 - tr.height // 2))
+            k = emoji('👑', int(130 * sc))
+            bg.alpha_composite(k, ((W - k.width) // 2, 1530 - tr.height // 2 - int(k.height * 0.75)))
+        if i >= crown_at + 10:
+            a = int(255 * min(1.0, (i - crown_at - 10) / 6))
+            center_text(d, 1790, f'{year} CHAMPION', font(76, 'Black'), GOLD + (a,), shadow=False)
+    if rain is not None and i >= crown_at:
+        rain.draw(bg, i - crown_at)
+    return bg
+
+
+# ---------------------------------------------------------------- data
+
+def video_data(league, s):
+    """Plain data for the video from champion.champion_season(...)."""
+    import gamedaybot.espn.champion as champion
+    import gamedaybot.utils.util as util
+    name = util.owner_name(s['champ'])
+    keep = ('week', 'label', 'playoff', 'bye', 'opp', 'score', 'opp_score', 'best', 'starters', 'bench', 'median')
+    weeks = [{k: x[k] for k in keep if k in x} for x in s['weeks']]
+    stats = []
+    text = champion.coronation(league, s)
+    if '📊 By the numbers' in text:
+        for line in text.split('📊 By the numbers', 1)[1].splitlines():
+            if line.startswith('  • '):
+                em, _, rest = line[4:].partition(' ')
+                stats.append((em, rest.replace('*', '').replace(' points as a starter', ' pts')))
+    return {'name': name, 'year': league.year, 'final_week': s['final_week'], 'weeks': weeks, 'stats': stats[:5]}
+
+
+# ---------------------------------------------------------------- rendering
+
+ENC = ['-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-r', str(FPS)]
+WEEK, BYE, INTRO, FIN = 66, 48, 90, 270
+
+
+def _scene(out_dir, name, n, draw):
+    tmp, final = f'{out_dir}/{name}.tmp.mp4', f'{out_dir}/{name}.mp4'
+    p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24',
+                          '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-'] + ENC + [tmp], stdin=subprocess.PIPE)
+    last = None
+    for i in range(n):
+        img = draw(i)
+        if img is not None:
+            last = img.convert('RGB').tobytes()
+        p.stdin.write(last)
+    p.stdin.close()
+    assert p.wait() == 0, name
+    os.replace(tmp, final)
+    return final
+
+
+def _sound(events, total, path):
+    import numpy as np
+    SR = 44100
+    audio = np.zeros(int(SR * (total + 0.5)))
+
+    def add(start, sig):
+        a = int(start * SR)
+        audio[a:a + len(sig)] += sig[:max(0, len(audio) - a)]
+    tt = np.arange(int(SR * 0.45)) / SR
+    thud = np.sin(2 * np.pi * 70 * tt * (1 - 0.4 * tt)) * np.exp(-tt * 10) * 0.6
+    td = np.arange(int(SR * 0.8)) / SR
+    ding = sum(np.sin(2 * np.pi * f * td) * np.exp(-td * 4.5) for f in (1047, 1568, 2093)) * 0.25
+
+    def brass(f0, dur):
+        x = np.arange(int(SR * dur)) / SR
+        ph = 2 * np.pi * f0 * x * (1 + 0.004 * np.sin(2 * np.pi * 5.5 * x))
+        sig = sum(np.sin(k * ph) * (0.9 ** k) / k for k in range(1, 9))
+        env = np.minimum(1, x / 0.03) * np.minimum(1, (dur - x) / 0.12)
+        return sig * env * 0.22
+    rng = np.random.default_rng(3)
+    for when, kind in events:
+        if kind == 'loss':
+            add(when, thud)
+        elif kind == 'win':
+            add(when, ding)
+        elif kind == 'fanfare':
+            notes = [(392, 0.16), (392, 0.16), (392, 0.16), (523, 0.5), (659, 0.32), (784, 1.8)]
+            t0 = when
+            for f0, dur in notes:
+                add(t0, brass(f0, dur) + brass(f0 * 1.5, dur) * 0.4)
+                t0 += dur + 0.04
+            n = int(SR * 4.5)
+            crowd = rng.normal(0, 1, n)
+            crowd = np.convolve(crowd, np.ones(40) / 40, mode='same')
+            env = np.minimum(1, np.arange(n) / (SR * 0.8)) * np.minimum(1, (n - np.arange(n)) / (SR * 1.2))
+            add(when + 0.9, crowd * env * 0.9)
+    audio = np.clip(audio / max(1e-9, np.abs(audio).max() / 0.9), -1, 1)
+    with wave.open(path, 'wb') as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(SR)
+        wf.writeframes((audio * 32767).astype(np.int16).tobytes())
+
+
+def render(data, out_path, photo_path=None, work_dir=None):
+    from PIL import Image
+    work = work_dir or tempfile.mkdtemp(prefix='champvid_')
+    os.makedirs(work, exist_ok=True)
+    name, year, final_week, weeks = data['name'], data['year'], data['final_week'], data['weeks']
+    card = fin_card = None
+    if photo_path and os.path.exists(photo_path):
+        from PIL import ImageOps
+        photo = ImageOps.exif_transpose(Image.open(photo_path)).convert('RGBA')
+        photo = _crop_portrait(photo)
+        card = polaroid(photo, 640, 4)
+        fin_card = polaroid(photo, 260, -3)
+    files, events, t = [], [], 0.0
+    files.append(_scene(work, '000_intro', INTRO,
+                        lambda i: intro_frame(name, year, len(weeks), card, i) if i <= 50 else None))
+    t += INTRO / FPS
+    reg, po = [0, 0, 0], [0, 0]
+    for n, w in enumerate(weeks, 1):
+        if w['bye']:
+            files.append(_scene(work, f'{n:03d}_bye', BYE, lambda i, w=w: bye_frame(w, i) if i <= 13 else None))
+            t += BYE / FPS
+            continue
+        won, lost = w['score'] > w['opp_score'], w['score'] < w['opp_score']
+        rec = po if w['playoff'] else reg
+        label = (lambda r: f'PLAYOFFS {r[0]}-{r[1]}') if w['playoff'] else (lambda r: f'RECORD {r[0]}-{r[1]}' + (f'-{r[2]}' if r[2] else ''))
+        before = label(rec)
+        if won:
+            rec[0] += 1
+        elif lost:
+            rec[1] += 1
+        elif not w['playoff']:
+            rec[2] += 1
+        lay = week_layers(w, name, final_week, before, label(rec))
+        files.append(_scene(work, f'{n:03d}_week', WEEK, lambda i, lay=lay: week_frame(lay, i) if i <= 27 else None))
+        events.append((t + 8 / FPS, 'win' if won else 'loss'))
+        t += WEEK / FPS
+    rain = Rain()
+    stats = data['stats']
+    record = f'{reg[0]}-{reg[1]}' + (f'-{reg[2]}' if reg[2] else '')
+    crown_at = 18 + len(stats) * 14 + 10
+    files.append(_scene(work, '999_finale', FIN,
+                        lambda i: finale_frame(name, year, record, f'{po[0]}-{po[1]}', stats, i, fin_card, rain)))
+    events.append((t + crown_at / FPS, 'fanfare'))
+    total = t + FIN / FPS
+    _sound(events, total, f'{work}/sound.wav')
+    with open(f'{work}/list.txt', 'w') as f:
+        f.writelines(f"file '{x}'\n" for x in files)
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', f'{work}/list.txt',
+                    '-c', 'copy', f'{work}/video_only.mp4'], check=True)
+    os.makedirs(os.path.dirname(out_path) or '.', exist_ok=True)
+    tmp = out_path + '.tmp.mp4'
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', f'{work}/video_only.mp4', '-i', f'{work}/sound.wav',
+                    '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest',
+                    '-movflags', '+faststart', tmp], check=True)
+    os.replace(tmp, out_path)
+    return out_path, round(total, 1)
+
+
+# ---------------------------------------------------------------- GitHub Actions entry point
+
+def _league():
+    from espn_api.football import League
+    for key in [k for k, v in os.environ.items() if v.strip() == '']:
+        del os.environ[key]
+    from gamedaybot.espn.env_vars import get_env_vars
+    import gamedaybot.utils.util as util
+    data = get_env_vars()
+    if data['swid'] == '{1}' or data['espn_s2'] == '1':
+        league = League(league_id=data['league_id'], year=data['league_year'])
+    else:
+        league = League(league_id=data['league_id'], year=data['league_year'], espn_s2=data['espn_s2'],
+                        swid=data['swid'])
+    util.set_owner_names(league)
+    return league
+
+
+def is_due(arg, league=None):
+    """Whether this run should post (and so render) the champion report."""
+    import gamedaybot.espn.github_actions as gha
+    import gamedaybot.espn.champion as champion
+    if arg == 'get_champion_report':
+        return True
+    slot = arg if arg in gha.SLOT_NAMES else None
+    if slot is None and gha._is_cron(arg):
+        try:
+            slot = gha.slot_at(gha.post_time(arg))
+        except ValueError:
+            slot = None
+    if slot != 'tuesday_evening':
+        return False
+    league = league or _league()
+    return champion.report_due(league)
+
+
+def main(argv):
+    import gamedaybot.espn.champion as champion
+    import gamedaybot.espn.lowlights as lowlights
+    if len(argv) == 3 and argv[1] == '--check':
+        due = False
+        try:
+            due = is_due(argv[2])
+        except Exception as e:
+            print(f'Could not check: {e}')
+        print(f'due={"true" if due else "false"}')
+        out = os.environ.get('GITHUB_OUTPUT')
+        if out:
+            with open(out, 'a') as f:
+                f.write(f'due={"true" if due else "false"}\n')
+        return
+    if len(argv) == 2 and argv[1] == '--render':
+        league = _league()
+        s = champion.champion_season(league)
+        if not s:
+            print('No champion yet; nothing to render.')
+            return
+        out = os.path.join(lowlights.REPO_ROOT, champion.VIDEO.format(year=league.year))
+        if os.path.exists(out):
+            print(f'{out} already exists.')
+            return
+        data = video_data(league, s)
+        photo = os.path.join(lowlights.REPO_ROOT, f"media/photos/{lowlights._slug(data['name'])}.jpg")
+        path, secs = render(data, out, photo)
+        print(f'Rendered {path} ({secs} s)')
+        return
+    print(__doc__)
+    sys.exit(2)
+
+
+if __name__ == '__main__':
+    main(sys.argv)

@@ -49,7 +49,8 @@ SLOTS = [
     ('fetti_report', ['tue'], 12, 0, LOCAL_TIMEZONE,
      ['get_final', 'get_luck_report', 'get_form_report']),
     ('tuesday_evening', ['tue'], 18, 30, LOCAL_TIMEZONE,
-     ['get_power_rankings', 'get_strength_of_schedule', 'get_clown_watch']),
+     ['get_power_rankings', 'get_strength_of_schedule', 'get_clown_watch',
+      'champion_report_if_due']),     # the Champion Report, only the Tuesday after the final
     ('wednesday_morning', ['wed'], 7, 30, LOCAL_TIMEZONE, ['get_standings', 'get_waiver_report']),
     ('thursday_matchups', ['thu'], 17, 30, GAME_TIMEZONE, ['get_matchups']),
     ('daily_waiver', ['mon', 'tue', 'thu', 'fri', 'sat', 'sun'], 7, 31, LOCAL_TIMEZONE,

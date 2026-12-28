@@ -5,6 +5,7 @@ if os.environ.get("AWS_EXECUTION_ENV") is not None:
     import espn.history as history
     import espn.lowlights as lowlights
     import espn.playoffs as playoffs
+    import espn.champion as champion
     from chat.groupme import GroupMe
     from chat.slack import Slack
     from chat.discord import Discord
@@ -22,6 +23,7 @@ else:
     import gamedaybot.espn.history as history
     import gamedaybot.espn.lowlights as lowlights
     import gamedaybot.espn.playoffs as playoffs
+    import gamedaybot.espn.champion as champion
 
 
 from espn_api.football import League
@@ -194,7 +196,8 @@ def espn_bot(function):
     # always let init and broadcast run
     last_period = len(league.settings.matchup_periods)
     after_final = league.scoringPeriodId == last_period + 1 and function == "get_final"
-    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report", "get_clownies"] and \
+    if function not in ["init", "broadcast", "win_matrix", "trophy_recap", "get_history_report", "get_clownies",
+                        "get_champion_report", "champion_report_if_due"] and \
             league.scoringPeriodId > last_period and not after_final:
         logger.info("Not in active season")
         return
@@ -251,15 +254,24 @@ def espn_bot(function):
         # on Tuesday we need to get the scores of last week (after the championship, the last period)
         week = last_period if after_final else league.current_week - 1
         text = "🎊The Fetti Report🎊\n\n"
-        champion = espn.get_champion(league, week)
-        if champion:
-            text += "🏆 YOUR %s CHAMPION: %s 🏆\n\n" % (league.year, util.owner_name(champion).upper())
+        champ = espn.get_champion(league, week)
+        if champ:
+            text += "🏆 YOUR %s CHAMPION: %s 🏆\n\n" % (league.year, util.owner_name(champ).upper())
         text += espn.get_scoreboard_short(league, week=week, final=True)
         text = text + "\n\n" + espn.get_trophies(league, week=week)
         text = [text, _safe_history(history.get_record_alerts, league, week=week)]
         after_post.append(lambda: espn.record_gacy(league, week))
     elif function == "get_clownies":
         text = lowlights.get_clownies(league)
+    elif function in ("get_champion_report", "champion_report_if_due"):
+        # The slot version only posts the week after the final, once; the manual one always does.
+        if function == "get_champion_report" or champion.report_due(league):
+            season = champion.champion_season(league)
+            text = champion.get_champion_report(league, season=season) if season else ''
+            if season and function == "champion_report_if_due":
+                after_post.append(lambda: champion.record_posted(league, season))
+        else:
+            logger.info("Champion report: not due")
     elif function == "get_history_report":
         text = _safe_history(history.get_history_report, league) or ''
     elif function == "get_record_alerts":

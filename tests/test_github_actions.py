@@ -72,7 +72,7 @@ def test_late_run_finds_its_scheduled_time():
     cron = next(c for c in _workflow_crons() if _cron_fires(c, start))
     when = gha.post_time(cron, start + timedelta(minutes=40))
     assert when == post
-    assert gha.functions_due(when) == ['get_power_rankings', 'get_strength_of_schedule', 'get_clown_watch']
+    assert gha.functions_due(when) == ['get_power_rankings', 'get_strength_of_schedule', 'get_clown_watch', 'champion_report_if_due']
     # Thursday 5:30pm EST matchups (run at 22:10 UTC) started an hour late.
     now = datetime(2026, 12, 17, 23, 10, tzinfo=timezone.utc)
     assert gha.functions_due(gha.post_time('10 22 * * 4', now)) == ['get_matchups']
@@ -136,7 +136,7 @@ def test_timer_run_posts_whole_slot_now(monkeypatch):
     monkeypatch.setenv('LEAGUE_ID', '1')
     monkeypatch.delenv('GITHUB_TOKEN', raising=False)
     gha.main(['x', '--run', 'tuesday_evening'])
-    assert posted == ['get_power_rankings', 'get_strength_of_schedule', 'get_clown_watch']
+    assert posted == ['get_power_rankings', 'get_strength_of_schedule', 'get_clown_watch', 'champion_report_if_due']
     assert slept == []
 
 

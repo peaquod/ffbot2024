@@ -48,6 +48,7 @@ on:
           - get_strength_of_schedule
           - get_clown_watch
           - get_clownies
+          - get_champion_report
           - get_history_report
           - get_record_alerts
           - get_matchup_history
@@ -92,6 +93,28 @@ jobs:
 
       - name: Install dependencies
         run: pip install -r requirements.txt
+
+      # The Tuesday after the championship: render the champion's season video and save it to
+      # the repo before the Champion Report posts (it links to the video).
+      - name: Check for the Champion Report
+        id: champ
+        run: python -m gamedaybot.espn.champion_video --check "${{ inputs.function || github.event.schedule }}"
+
+      - name: Render the champion video
+        if: steps.champ.outputs.due == 'true'
+        continue-on-error: true
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-inter fonts-noto-color-emoji > /dev/null
+          pip install pillow numpy
+          python -m gamedaybot.espn.champion_video --render
+          if [ -n "$(git status --porcelain media/champions)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add media/champions
+            git commit -m "Champion video"
+            git pull --rebase -q origin master && git push
+            echo "MEDIA_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          fi
 
       - name: Post scheduled messages
         if: github.event_name == 'schedule'
