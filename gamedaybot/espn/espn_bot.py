@@ -200,6 +200,7 @@ def espn_bot(function):
         return
 
     text = ''
+    after_post = []      # steps to run after the posts go out
     logger.info("Function: " + function)
 
     if function == "get_matchups":
@@ -256,6 +257,7 @@ def espn_bot(function):
         text += espn.get_scoreboard_short(league, week=week, final=True)
         text = text + "\n\n" + espn.get_trophies(league, week=week)
         text = [text, _safe_history(history.get_record_alerts, league, week=week)]
+        after_post.append(lambda: espn.record_gacy(league, week))
     elif function == "get_clownies":
         text = lowlights.get_clownies(league)
     elif function == "get_history_report":
@@ -297,6 +299,12 @@ def espn_bot(function):
             groupme_bot.send_message(message)
             slack_bot.send_message(message)
             discord_bot.send_message(message)
+    # Things to do once the posts have gone out (e.g. saving awards to the league records).
+    for hook in after_post:
+        try:
+            hook()
+        except Exception:
+            logger.exception("After-post step failed")
 
 
 if __name__ == '__main__':

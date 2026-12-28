@@ -57,7 +57,7 @@ on:
 
 permissions:
   actions: read
-  contents: read
+  contents: write     # to save league award records (data/awards.json)
 
 jobs:
   post:
@@ -100,3 +100,14 @@ jobs:
       - name: Post selected message
         if: github.event_name == 'workflow_dispatch'
         run: python -m gamedaybot.espn.github_actions --run "${{ inputs.function }}"
+
+      - name: Save league award records
+        if: always()
+        run: |
+          if [ -n "$(git status --porcelain data/awards.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/awards.json
+            git commit -m "Record league awards"
+            git pull --rebase -q origin master && git push
+          fi

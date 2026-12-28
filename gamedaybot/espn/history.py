@@ -18,9 +18,11 @@ import sys
 
 if os.environ.get("AWS_EXECUTION_ENV") is not None:
     import utils.util as util
+    import espn.awards as awards
 else:
     sys.path.insert(1, os.path.abspath('.'))
     import gamedaybot.utils.util as util
+    import gamedaybot.espn.awards as awards
 
 # Seasons shown with an asterisk, and the footnote explaining it.
 ASTERISK_SEASONS = {
@@ -317,6 +319,17 @@ class History:
                 ties += 1
         return wa, wb, ties
 
+    def gacys(self):
+        """{person key: [(year, week)]} for every Gacy on record."""
+        out = {}
+        for e in awards.entries('gacy'):
+            owners = [{'id': i} for i in e.get('owner_ids') or []]
+            key = self.who.key({'owners': owners, 'abbrev': e.get('name')}) if owners else None
+            if key is None or (key.startswith('abbr:') and e.get('name')):
+                key = next((k for k, n in self.who.names.items() if n == e.get('name')), key)
+            out.setdefault(key, []).append((e['year'], e['week']))
+        return out
+
     def playoff_record(self, key):
         """(wins, losses) in playoff-bracket games."""
         w = l = 0
@@ -422,11 +435,15 @@ def get_history_report(league, history=None):
     for k in clowns.values():
         clown_counts[k] = clown_counts.get(k, 0) + 1
     extra = []
+    gacy_counts = {k: len(v) for k, v in h.gacys().items()}
     for label, counts in (('Most titles', titles), ('Most True Clown finishes', clown_counts)):
         if counts and max(counts.values()) > 1:
             most = max(counts.values())
             who = ', '.join(h.name(k) for k, n in counts.items() if n == most)
             extra.append(f'{label}: {who} ({most})')
+    if gacy_counts:
+        ranked = sorted(gacy_counts.items(), key=lambda kv: -kv[1])
+        extra.append('🤡 Most Gacys: ' + ', '.join(f'{h.name(k)} ({n})' for k, n in ranked))
     if extra:
         lines += [''] + extra
     messages = [_footnote('\n'.join(lines))]
@@ -553,6 +570,14 @@ def random_facts(h):
         facts.append(f'Best regular season ever: {h.name(best[1])} went {_record(*best[2:5])} in {_y(best[0])}.')
         top_pts = max(seasons, key=lambda r: r[5])
         facts.append(f'Most points in a season: {h.name(top_pts[1])} with {top_pts[5]:,.1f} in {_y(top_pts[0])}.')
+
+    # John Wayne Gacy Awards.
+    for k, wins in h.gacys().items():
+        if len(wins) > 1:
+            facts.append(f'{h.name(k)} has won {len(wins)} Gacys. Check the lineup!')
+        else:
+            y, w = wins[0]
+            facts.append(f'{h.name(k)} won a Gacy in Week {w}, {_y(y)}: a missing person cost them the game.')
 
     # Playoff facts.
     pr = {k: h.playoff_record(k) for k in current_keys}

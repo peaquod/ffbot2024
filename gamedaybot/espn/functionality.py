@@ -1,8 +1,10 @@
 import os
 if os.environ.get("AWS_EXECUTION_ENV") is not None:
     import utils.util as util
+    import espn.awards as awards
 else:
     import gamedaybot.utils.util as util
+    import gamedaybot.espn.awards as awards
 from datetime import date
 import random
 import statistics
@@ -930,11 +932,13 @@ def missing_person(lineup, slots):
     return out, round(gain, 2)
 
 
-def get_missing_person_trophy(league, week):
+GACY = 'gacy'
+
+
+def gacy_winners(league, week):
     """
-    The John Wayne Gacy Award, an honorary Clownie: a team that lost with a missing person in
-    its starting lineup (an empty spot or a starter who didn't play) when a bench player would
-    have won them the game. Returns [] when nobody qualifies.
+    Teams that lost with a missing person in the starting lineup (an empty spot or a starter
+    who didn't play) when a bench player would have won them the game.
     """
     box_scores = _real_games(league.box_scores(week=week))
     slots = []
@@ -943,24 +947,60 @@ def get_missing_person_trophy(league, week):
             s_ = [p.slot_position for p in lu if p.slot_position not in ('BE', 'IR')]
             if len(s_) > len(slots):
                 slots = s_
-    bullets = ['An honorary Clownie for a missing person in the starting lineup that cost the game']
+    winners = []
     for m in box_scores:
         for team, score, lineup, opp, opp_score in ((m.home_team, m.home_score, m.home_lineup, m.away_team, m.away_score),
                                                     (m.away_team, m.away_score, m.away_lineup, m.home_team, m.home_score)):
             if score >= opp_score:
                 continue
             found, gain = missing_person(lineup, slots)
-            if not found or score + gain <= opp_score:
-                continue
-            what = []
-            for slot, who, sub in found:
-                name = SLOT_NAMES.get(slot, slot)
-                what.append(f'Started {who.name} ({name}), who didn\'t play' if who else f'Left the {name} spot empty')
-            subs = [f'{sub.name} ({sub.points:.2f})' for _, _, sub in found if sub]
-            bullets.append(f'{util.owner_name(team)} lost to {util.owner_name(opp)} by {opp_score - score:.2f}')
-            bullets += what
-            bullets.append(f'{" and ".join(subs)} sat on the bench. That was the game')
-    return ['🤡 The John Wayne Gacy Award 🤡', bullets] if len(bullets) > 1 else []
+            if found and score + gain > opp_score:
+                winners.append({'team': team, 'opp': opp, 'margin': round(opp_score - score, 2), 'found': found})
+    return winners
+
+
+def get_missing_person_trophy(league, week):
+    """
+    The John Wayne Gacy Award, an honorary Clownie, with each winner's career count from the
+    league's award records. Returns [] when nobody qualifies.
+    """
+    winners = gacy_winners(league, week)
+    if not winners:
+        return []
+    year = getattr(league, 'year', 0)
+    earlier = awards.entries(GACY, before=(year, week))
+    bullets = ['An honorary Clownie for a missing person in the starting lineup that cost the game']
+    for w in winners:
+        team, name = w['team'], util.owner_name(w['team'])
+        bullets.append(f"{name} lost to {util.owner_name(w['opp'])} by {w['margin']:.2f}")
+        for slot, who, sub in w['found']:
+            slot_name = SLOT_NAMES.get(slot, slot)
+            bullets.append(f"Started {who.name} ({slot_name}), who didn't play" if who else f'Left the {slot_name} spot empty')
+        subs = [f'{sub.name} ({sub.points:.2f})' for _, _, sub in w['found'] if sub]
+        bullets.append(f'{" and ".join(subs)} sat on the bench. That was the game')
+        mine = [e for e in earlier if awards.same_person(e, team, name)]
+        if not earlier:
+            bullets.append(f'🎉 {name} is the inaugural winner of the Gacy! Congratulations on being the first')
+        elif not mine:
+            bullets.append(f'🥇 First career Gacy for {name}')
+        else:
+            when = ', '.join(f"{e['year']} Wk {e['week']}" for e in mine)
+            bullets.append(f'🔁 Career Gacys for {name}: {len(mine) + 1} (also {when})')
+    return ['🤡 The John Wayne Gacy Award 🤡', bullets]
+
+
+def record_gacy(league, week):
+    """Saves this week's Gacy winners to the league's award records."""
+    year = getattr(league, 'year', 0)
+    new = []
+    for w in gacy_winners(league, week):
+        new.append({'year': year, 'week': week, 'name': util.owner_name(w['team']),
+                    'owner_ids': awards.owner_ids(w['team']), 'opponent': util.owner_name(w['opp']),
+                    'margin': w['margin'],
+                    'missing': [{'slot': SLOT_NAMES.get(sl, sl), 'player': who.name if who else None,
+                                 'bench': sub.name if sub else None, 'bench_points': sub.points if sub else 0}
+                                for sl, who, sub in w['found']]})
+    return awards.record(GACY, new)
 
 
 def format_trophies(text):

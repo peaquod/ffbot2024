@@ -3,6 +3,13 @@ from types import SimpleNamespace as NS
 import gamedaybot.espn.functionality as espn
 from gamedaybot.utils import util
 from test_lowlights import Team, ELIG
+import gamedaybot.espn.awards as awards
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def empty_award_records(tmp_path, monkeypatch):
+    monkeypatch.setattr(awards, 'AWARDS_FILE', str(tmp_path / 'awards.json'))
 
 
 def p(name, pos, slot, pts, proj=10, played=100, status='ACTIVE'):
@@ -15,10 +22,11 @@ def score(lu):
 
 
 def league_with(home_lineup, away_lineup):
-    a, b = (Team(team_id=i, team_abbrev=f'T{i}', owners=[{'firstName': n}]) for i, n in ((1, 'Ann'), (2, 'Bob')))
+    a, b = (Team(team_id=i, team_abbrev=f'T{i}', owners=[{'firstName': n, 'id': f'{{ID-{n}}}'}])
+            for i, n in ((1, 'Ann'), (2, 'Bob')))
     m = NS(home_team=a, away_team=b, home_lineup=home_lineup, away_lineup=away_lineup,
            home_score=score(home_lineup), away_score=score(away_lineup), is_playoff=False, matchup_type='NONE')
-    lg = NS(teams=[a, b], box_scores=lambda week=None: [m])
+    lg = NS(teams=[a, b], year=2026, box_scores=lambda week=None: [m])
     util.set_owner_names(lg)
     return lg
 
@@ -33,15 +41,16 @@ def test_bye_week_starter_cost_the_game():
         'An honorary Clownie for a missing person in the starting lineup that cost the game',
         'Ann lost to Bob by 5.00',
         "Started Ja Bye (WR), who didn't play",
-        'Bench WR (12.30) sat on the bench. That was the game']]
+        'Bench WR (12.30) sat on the bench. That was the game',
+        '🎉 Ann is the inaugural winner of the Gacy! Congratulations on being the first']]
 
 
 def test_empty_slot_cost_the_game():
     ann = [p('Q1', 'QB', 'QB', 25), p('R1', 'RB', 'RB', 25), p('W1', 'WR', 'WR', 25),     # nobody at FLEX
            p('Bench RB', 'RB', 'BE', 9)]
     award = espn.get_missing_person_trophy(league_with(ann, FULL_BOB), 1)
-    assert award[1][1:] == ['Ann lost to Bob by 5.00', 'Left the FLEX spot empty',
-                        'Bench RB (9.00) sat on the bench. That was the game']
+    assert award[1][1:4] == ['Ann lost to Bob by 5.00', 'Left the FLEX spot empty',
+                          'Bench RB (9.00) sat on the bench. That was the game']
 
 
 def test_no_award_when_the_bench_could_not_have_won_it():
@@ -65,3 +74,47 @@ def test_trophy_post_layout():
                                   'Bench WR (12.30) sat on the bench. That was the game']])
     assert text == ("🏆 TROPHIES OF THE WEEK\n\n🤡 THE JOHN WAYNE GACY AWARD\n  • Ann lost to Bob by 5.00\n"
                     "  • Started A.J. Bye (WR), who didn't play\n  • Bench WR (12.30) sat on the bench. That was the game")
+
+
+GACY_ANN = [p('Q1', 'QB', 'QB', 25), p('R1', 'RB', 'RB', 25), p('Ja Bye', 'WR', 'WR', 0, proj=0, played=0),
+            p('F1', 'RB', 'RB/WR/TE', 25), p('Bench WR', 'WR', 'BE', 12.3)]
+
+
+def test_records_and_career_counts():
+    lg = league_with(GACY_ANN, FULL_BOB)
+    assert espn.record_gacy(lg, 3) is True
+    assert espn.record_gacy(lg, 3) is False                     # same week isn't saved twice
+    saved = awards.load()['gacy']
+    assert saved == [{'year': 2026, 'week': 3, 'name': 'Ann', 'owner_ids': ['{ID-Ann}'], 'opponent': 'Bob',
+                      'margin': 5.0, 'missing': [{'slot': 'WR', 'player': 'Ja Bye', 'bench': 'Bench WR',
+                                                  'bench_points': 12.3}]}]
+    # Week 3's own post still calls it the inaugural one...
+    assert espn.get_missing_person_trophy(lg, 3)[1][-1].startswith('🎉 Ann is the inaugural winner')
+    # ...and a later win counts the career total.
+    assert espn.get_missing_person_trophy(lg, 9)[1][-1] == '🔁 Career Gacys for Ann: 2 (also 2026 Wk 3)'
+
+
+def test_first_career_gacy_after_someone_else_won_one():
+    awards.record('gacy', [{'year': 2026, 'week': 2, 'name': 'Zed', 'owner_ids': ['{ID-Zed}']}])
+    assert espn.get_missing_person_trophy(league_with(GACY_ANN, FULL_BOB), 5)[1][-1] == '🥇 First career Gacy for Ann'
+
+
+def test_bot_saves_the_award_after_posting(monkeypatch):
+    import gamedaybot.espn.espn_bot as bot
+    import gamedaybot.espn.history as history
+    lg = league_with(GACY_ANN, FULL_BOB)
+    lg.current_week, lg.scoringPeriodId = 4, 4
+    lg.settings = NS(reg_season_count=14, matchup_periods={str(i): [i] for i in range(1, 18)})
+    sent = []
+    monkeypatch.setattr(bot, 'League', lambda **k: lg)
+    monkeypatch.setattr(bot.GroupMe, 'send_message', lambda self, t: sent.append(t))
+    monkeypatch.setattr(espn, 'get_scoreboard_short', lambda *a, **k: 'SCORES')
+    monkeypatch.setattr(espn, 'get_trophies', lambda league, week=None: espn.format_trophies(
+        ['🏆 TROPHIES OF THE WEEK'] + espn.get_missing_person_trophy(league, week)))
+    monkeypatch.setattr(history, 'get_record_alerts', lambda *a, **k: '')
+    monkeypatch.setattr(espn, 'get_champion', lambda *a, **k: None)
+    monkeypatch.setenv('BOT_ID', 'abc123')
+    monkeypatch.setenv('LEAGUE_ID', '1')
+    bot.espn_bot('get_final')
+    assert 'THE JOHN WAYNE GACY AWARD' in sent[0] and 'inaugural' in sent[0]
+    assert [e['week'] for e in awards.load()['gacy']] == [3]
