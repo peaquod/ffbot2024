@@ -1,22 +1,158 @@
-{
- "current_week": 16,
- "scoringPeriodId": 16,
- "weeks": {
-  "1": [],
-  "2": [],
-  "3": [],
-  "4": [],
-  "5": [],
-  "6": [],
-  "7": [],
-  "8": [],
-  "9": [],
-  "10": [],
-  "11": [],
-  "12": [],
-  "13": [],
-  "14": [],
-  "15": [],
-  "16": []
+[
+ {
+  "week": 2,
+  "team": "Tim",
+  "score": 71.36,
+  "opp_score": 67.62,
+  "gain": 5.4,
+  "missing": [
+   [
+    "WR",
+    "Puka Nacua",
+    "Rashid Shaheed",
+    5.4
+   ]
+  ]
+ },
+ {
+  "week": 6,
+  "team": "Tony",
+  "score": 58.58,
+  "opp_score": 90.7,
+  "gain": 0.0,
+  "missing": [
+   [
+    "TE",
+    "Darren Waller",
+    null,
+    0
+   ]
+  ]
+ },
+ {
+  "week": 7,
+  "team": "Mickey",
+  "score": 93.24,
+  "opp_score": 108.36,
+  "gain": 6.4,
+  "missing": [
+   [
+    "RB/WR/TE",
+    "Christian Kirk",
+    "Travis Kelce",
+    6.4
+   ]
+  ]
+ },
+ {
+  "week": 8,
+  "team": "Phillip",
+  "score": 119.4,
+  "opp_score": 99.5,
+  "gain": 28.18,
+  "missing": [
+   [
+    "QB",
+    "Lamar Jackson",
+    "Kirk Cousins",
+    28.18
+   ]
+  ]
+ },
+ {
+  "week": 10,
+  "team": "Tony",
+  "score": 115.52,
+  "opp_score": 107.76,
+  "gain": 1.6,
+  "missing": [
+   [
+    "RB/WR/TE",
+    "Jaydn Ott",
+    "Audric Estime",
+    1.6
+   ]
+  ]
+ },
+ {
+  "week": 10,
+  "team": "Max",
+  "score": 109.74,
+  "opp_score": 125.16,
+  "gain": 7.6,
+  "missing": [
+   [
+    "TE",
+    "T.J. Hockenson",
+    "Dalton Schultz",
+    7.6
+   ]
+  ]
+ },
+ {
+  "week": 11,
+  "team": "Vern",
+  "score": 71.04,
+  "opp_score": 91.2,
+  "gain": 7.9,
+  "missing": [
+   [
+    "TE",
+    "Brock Bowers",
+    null,
+    0
+   ],
+   [
+    "RB/WR/TE",
+    "Dalton Kincaid",
+    "Kenny Gainwell",
+    7.9
+   ]
+  ]
+ },
+ {
+  "week": 12,
+  "team": "Vern",
+  "score": 182.8,
+  "opp_score": 125.02,
+  "gain": 2.3,
+  "missing": [
+   [
+    "TE",
+    "Brock Bowers",
+    "Dalton Kincaid",
+    2.3
+   ]
+  ]
+ },
+ {
+  "week": 14,
+  "team": "Tim",
+  "score": 120.96,
+  "opp_score": 113.9,
+  "gain": 9.3,
+  "missing": [
+   [
+    "RB",
+    "Chris Rodriguez Jr.",
+    "Austin Ekeler",
+    9.3
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Mickey",
+  "score": 72.68,
+  "opp_score": 140.14,
+  "gain": 9.7,
+  "missing": [
+   [
+    "WR",
+    "Drake London",
+    "DK Metcalf",
+    9.7
+   ]
+  ]
  }
-}
+]
