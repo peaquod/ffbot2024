@@ -37,12 +37,12 @@ FULL_BOB = [p('Q2', 'QB', 'QB', 20), p('R2', 'RB', 'RB', 20), p('W2', 'WR', 'WR'
 def test_bye_week_starter_cost_the_game():
     ann = [p('Q1', 'QB', 'QB', 25), p('R1', 'RB', 'RB', 25), p('Ja Bye', 'WR', 'WR', 0, proj=0, played=0),
            p('F1', 'RB', 'RB/WR/TE', 25), p('Bench WR', 'WR', 'BE', 12.3)]
-    assert espn.get_missing_person_trophy(league_with(ann, FULL_BOB), 1) == ['🤡 The John Wayne Gacy Award 🤡', [
-        'An honorary Clownie for a missing person in the starting lineup that cost the game',
+    assert espn.get_missing_person_trophy(league_with(ann, FULL_BOB), 1) == ['🤡 The John Wayne Gacy Medal 🤡', [
+        'An honorary Clownie medal, earned with a missing person in the starting lineup that cost the game',
         'Ann lost to Bob by 5.00',
         "Started Ja Bye (WR), who didn't play",
         'Bench WR (12.30) sat on the bench. That was the game',
-        '🎉 Ann is the inaugural winner of the Gacy! Congratulations on being the first']]
+        '🎉 Ann earned the inaugural Gacy medal! Congratulations on being the first']]
 
 
 def test_empty_slot_cost_the_game():
@@ -69,10 +69,10 @@ def test_no_award_for_a_winner_or_a_real_zero():
 
 
 def test_trophy_post_layout():
-    text = espn.format_trophies(['🏆 TROPHIES OF THE WEEK', '🤡 The John Wayne Gacy Award 🤡',
+    text = espn.format_trophies(['🏆 TROPHIES OF THE WEEK', '🤡 The John Wayne Gacy Medal 🤡',
                                  ['Ann lost to Bob by 5.00', "Started A.J. Bye (WR), who didn't play",
                                   'Bench WR (12.30) sat on the bench. That was the game']])
-    assert text == ("🏆 TROPHIES OF THE WEEK\n\n🤡 THE JOHN WAYNE GACY AWARD\n  • Ann lost to Bob by 5.00\n"
+    assert text == ("🏆 TROPHIES OF THE WEEK\n\n🤡 THE JOHN WAYNE GACY MEDAL\n  • Ann lost to Bob by 5.00\n"
                     "  • Started A.J. Bye (WR), who didn't play\n  • Bench WR (12.30) sat on the bench. That was the game")
 
 
@@ -89,14 +89,14 @@ def test_records_and_career_counts():
                       'margin': 5.0, 'missing': [{'slot': 'WR', 'player': 'Ja Bye', 'bench': 'Bench WR',
                                                   'bench_points': 12.3}]}]
     # Week 3's own post still calls it the inaugural one...
-    assert espn.get_missing_person_trophy(lg, 3)[1][-1].startswith('🎉 Ann is the inaugural winner')
+    assert espn.get_missing_person_trophy(lg, 3)[1][-1].startswith('🎉 Ann earned the inaugural Gacy medal')
     # ...and a later win counts the career total.
-    assert espn.get_missing_person_trophy(lg, 9)[1][-1] == '🔁 Career Gacys for Ann: 2 (also 2026 Wk 3)'
+    assert espn.get_missing_person_trophy(lg, 9)[1][-1] == '🔁 Gacys earned by Ann: 2 (also 2026 Wk 3)'
 
 
 def test_first_career_gacy_after_someone_else_won_one():
     awards.record('gacy', [{'year': 2026, 'week': 2, 'name': 'Zed', 'owner_ids': ['{ID-Zed}']}])
-    assert espn.get_missing_person_trophy(league_with(GACY_ANN, FULL_BOB), 5)[1][-1] == '🥇 First career Gacy for Ann'
+    assert espn.get_missing_person_trophy(league_with(GACY_ANN, FULL_BOB), 5)[1][-1] == '🥇 First Gacy earned by Ann'
 
 
 def test_bot_saves_the_award_after_posting(monkeypatch):
@@ -116,5 +116,5 @@ def test_bot_saves_the_award_after_posting(monkeypatch):
     monkeypatch.setenv('BOT_ID', 'abc123')
     monkeypatch.setenv('LEAGUE_ID', '1')
     bot.espn_bot('get_final')
-    assert 'THE JOHN WAYNE GACY AWARD' in sent[0] and 'inaugural' in sent[0]
+    assert 'THE JOHN WAYNE GACY MEDAL' in sent[0] and 'inaugural' in sent[0]
     assert [e['week'] for e in awards.load()['gacy']] == [3]

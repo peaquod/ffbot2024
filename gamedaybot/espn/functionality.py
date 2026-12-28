@@ -961,7 +961,7 @@ def gacy_winners(league, week):
 
 def get_missing_person_trophy(league, week):
     """
-    The John Wayne Gacy Award, an honorary Clownie, with each winner's career count from the
+    The John Wayne Gacy Medal, an honorary Clownie, with each recipient's career count from the
     league's award records. Returns [] when nobody qualifies.
     """
     winners = gacy_winners(league, week)
@@ -969,7 +969,7 @@ def get_missing_person_trophy(league, week):
         return []
     year = getattr(league, 'year', 0)
     earlier = awards.entries(GACY, before=(year, week))
-    bullets = ['An honorary Clownie for a missing person in the starting lineup that cost the game']
+    bullets = ['An honorary Clownie medal, earned with a missing person in the starting lineup that cost the game']
     for w in winners:
         team, name = w['team'], util.owner_name(w['team'])
         bullets.append(f"{name} lost to {util.owner_name(w['opp'])} by {w['margin']:.2f}")
@@ -980,13 +980,13 @@ def get_missing_person_trophy(league, week):
         bullets.append(f'{" and ".join(subs)} sat on the bench. That was the game')
         mine = [e for e in earlier if awards.same_person(e, team, name)]
         if not earlier:
-            bullets.append(f'🎉 {name} is the inaugural winner of the Gacy! Congratulations on being the first')
+            bullets.append(f'🎉 {name} earned the inaugural Gacy medal! Congratulations on being the first')
         elif not mine:
-            bullets.append(f'🥇 First career Gacy for {name}')
+            bullets.append(f'🥇 First Gacy earned by {name}')
         else:
             when = ', '.join(f"{e['year']} Wk {e['week']}" for e in mine)
-            bullets.append(f'🔁 Career Gacys for {name}: {len(mine) + 1} (also {when})')
-    return ['🤡 The John Wayne Gacy Award 🤡', bullets]
+            bullets.append(f'🔁 Gacys earned by {name}: {len(mine) + 1} (also {when})')
+    return ['🤡 The John Wayne Gacy Medal 🤡', bullets]
 
 
 def record_gacy(league, week):

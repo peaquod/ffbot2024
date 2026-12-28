@@ -186,7 +186,7 @@ def test_gacys_in_history_report_and_facts(tmp_path, monkeypatch):
                            {'year': 2026, 'week': 5, 'name': 'Eve', 'owner_ids': ['{ID-5}']}])
     league = current_league([], 1)
     h = history.History(league, seasons=history_seasons(), current_weeks=0)
-    assert '🤡 Most Gacys: Bob (2), Eve (1)' in history.get_history_report(league, history=h)[0]
+    assert '🤡 Most Gacys earned: Bob (2), Eve (1)' in history.get_history_report(league, history=h)[0]
     facts = history.random_facts(h)
-    assert 'Bob has won 2 Gacys. Check the lineup!' in facts
-    assert 'Eve won a Gacy in Week 5, 2026: a missing person cost them the game.' in facts
+    assert 'Bob has earned 2 Gacys. Check the lineup!' in facts
+    assert 'Eve earned a Gacy in Week 5, 2026: a missing person cost them the game.' in facts

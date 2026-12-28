@@ -443,7 +443,7 @@ def get_history_report(league, history=None):
             extra.append(f'{label}: {who} ({most})')
     if gacy_counts:
         ranked = sorted(gacy_counts.items(), key=lambda kv: -kv[1])
-        extra.append('🤡 Most Gacys: ' + ', '.join(f'{h.name(k)} ({n})' for k, n in ranked))
+        extra.append('🤡 Most Gacys earned: ' + ', '.join(f'{h.name(k)} ({n})' for k, n in ranked))
     if extra:
         lines += [''] + extra
     messages = [_footnote('\n'.join(lines))]
@@ -574,10 +574,10 @@ def random_facts(h):
     # John Wayne Gacy Awards.
     for k, wins in h.gacys().items():
         if len(wins) > 1:
-            facts.append(f'{h.name(k)} has won {len(wins)} Gacys. Check the lineup!')
+            facts.append(f'{h.name(k)} has earned {len(wins)} Gacys. Check the lineup!')
         else:
             y, w = wins[0]
-            facts.append(f'{h.name(k)} won a Gacy in Week {w}, {_y(y)}: a missing person cost them the game.')
+            facts.append(f'{h.name(k)} earned a Gacy in Week {w}, {_y(y)}: a missing person cost them the game.')
 
     # Playoff facts.
     pr = {k: h.playoff_record(k) for k in current_keys}
