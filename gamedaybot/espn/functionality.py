@@ -932,8 +932,9 @@ def missing_person(lineup, slots):
 
 def get_missing_person_trophy(league, week):
     """
-    🕵️ Missing Person: a team that lost with an empty starting spot or a starter who didn't
-    play, when a bench player would have won them the game. Returns [] when nobody qualifies.
+    The John Wayne Gacy Award, an honorary Clownie: a team that lost with a missing person in
+    its starting lineup (an empty spot or a starter who didn't play) when a bench player would
+    have won them the game. Returns [] when nobody qualifies.
     """
     box_scores = _real_games(league.box_scores(week=week))
     slots = []
@@ -942,7 +943,7 @@ def get_missing_person_trophy(league, week):
             s_ = [p.slot_position for p in lu if p.slot_position not in ('BE', 'IR')]
             if len(s_) > len(slots):
                 slots = s_
-    bullets = []
+    bullets = ['An honorary Clownie for a missing person in the starting lineup that cost the game']
     for m in box_scores:
         for team, score, lineup, opp, opp_score in ((m.home_team, m.home_score, m.home_lineup, m.away_team, m.away_score),
                                                     (m.away_team, m.away_score, m.away_lineup, m.home_team, m.home_score)):
@@ -959,7 +960,7 @@ def get_missing_person_trophy(league, week):
             bullets.append(f'{util.owner_name(team)} lost to {util.owner_name(opp)} by {opp_score - score:.2f}')
             bullets += what
             bullets.append(f'{" and ".join(subs)} sat on the bench. That was the game')
-    return ['🕵️ Missing Person 🕵️', bullets] if bullets else []
+    return ['🤡 The John Wayne Gacy Award 🤡', bullets] if len(bullets) > 1 else []
 
 
 def format_trophies(text):

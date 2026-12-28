@@ -29,7 +29,8 @@ FULL_BOB = [p('Q2', 'QB', 'QB', 20), p('R2', 'RB', 'RB', 20), p('W2', 'WR', 'WR'
 def test_bye_week_starter_cost_the_game():
     ann = [p('Q1', 'QB', 'QB', 25), p('R1', 'RB', 'RB', 25), p('Ja Bye', 'WR', 'WR', 0, proj=0, played=0),
            p('F1', 'RB', 'RB/WR/TE', 25), p('Bench WR', 'WR', 'BE', 12.3)]
-    assert espn.get_missing_person_trophy(league_with(ann, FULL_BOB), 1) == ['🕵️ Missing Person 🕵️', [
+    assert espn.get_missing_person_trophy(league_with(ann, FULL_BOB), 1) == ['🤡 The John Wayne Gacy Award 🤡', [
+        'An honorary Clownie for a missing person in the starting lineup that cost the game',
         'Ann lost to Bob by 5.00',
         "Started Ja Bye (WR), who didn't play",
         'Bench WR (12.30) sat on the bench. That was the game']]
@@ -39,7 +40,7 @@ def test_empty_slot_cost_the_game():
     ann = [p('Q1', 'QB', 'QB', 25), p('R1', 'RB', 'RB', 25), p('W1', 'WR', 'WR', 25),     # nobody at FLEX
            p('Bench RB', 'RB', 'BE', 9)]
     award = espn.get_missing_person_trophy(league_with(ann, FULL_BOB), 1)
-    assert award[1] == ['Ann lost to Bob by 5.00', 'Left the FLEX spot empty',
+    assert award[1][1:] == ['Ann lost to Bob by 5.00', 'Left the FLEX spot empty',
                         'Bench RB (9.00) sat on the bench. That was the game']
 
 
@@ -59,8 +60,8 @@ def test_no_award_for_a_winner_or_a_real_zero():
 
 
 def test_trophy_post_layout():
-    text = espn.format_trophies(['🏆 TROPHIES OF THE WEEK', '🕵️ Missing Person 🕵️',
+    text = espn.format_trophies(['🏆 TROPHIES OF THE WEEK', '🤡 The John Wayne Gacy Award 🤡',
                                  ['Ann lost to Bob by 5.00', "Started A.J. Bye (WR), who didn't play",
                                   'Bench WR (12.30) sat on the bench. That was the game']])
-    assert text == ("🏆 TROPHIES OF THE WEEK\n\n🕵️ MISSING PERSON\n  • Ann lost to Bob by 5.00\n"
+    assert text == ("🏆 TROPHIES OF THE WEEK\n\n🤡 THE JOHN WAYNE GACY AWARD\n  • Ann lost to Bob by 5.00\n"
                     "  • Started A.J. Bye (WR), who didn't play\n  • Bench WR (12.30) sat on the bench. That was the game")
