@@ -889,6 +889,79 @@ def get_lucky_trophy(league, week=None, recap=False):
     return (lucky_str + unlucky_str)
 
 
+SLOT_NAMES = {'RB/WR/TE': 'FLEX', 'OP': 'SUPERFLEX', 'D/ST': 'D/ST'}
+
+
+def _did_not_play(p):
+    """A starter who scored nothing because they never played: on bye, ruled out or injured."""
+    if p.points != 0:
+        return False
+    status = (getattr(p, 'injuryStatus', '') or '').upper()
+    return (getattr(p, 'projected_points', 0) == 0 or getattr(p, 'game_played', 100) == 0
+            or status in ('OUT', 'INJURY_RESERVE', 'IR', 'SUSPENSION'))
+
+
+def missing_person(lineup, slots):
+    """
+    The missing starters in a lineup and what the bench could have added:
+    [(slot, missing player or None for an empty slot, best bench player or None)], gain.
+    """
+    starters = [p for p in lineup if p.slot_position not in ('BE', 'IR')]
+    bench = [p for p in lineup if p.slot_position == 'BE' and p.points > 0]
+    missing = [(p.slot_position, p) for p in starters if _did_not_play(p)]
+    filled = [p.slot_position for p in starters]
+    for slot in set(slots):
+        for _ in range(slots.count(slot) - filled.count(slot)):
+            missing.append((slot, None))
+    if not missing:
+        return [], 0.0
+    # Fill the most restrictive missing slots first with the best eligible bench player.
+    def eligible(p, slot):
+        return slot in (getattr(p, 'eligibleSlots', None) or [p.position])
+    missing.sort(key=lambda m: sum(1 for p in bench if eligible(p, m[0])))
+    used, out, gain = set(), [], 0.0
+    for slot, who in missing:
+        options = sorted((p for p in bench if id(p) not in used and eligible(p, slot)), key=lambda p: -p.points)
+        sub = options[0] if options else None
+        if sub:
+            used.add(id(sub))
+            gain += sub.points
+        out.append((slot, who, sub))
+    return out, round(gain, 2)
+
+
+def get_missing_person_trophy(league, week):
+    """
+    🕵️ Missing Person: a team that lost with an empty starting spot or a starter who didn't
+    play, when a bench player would have won them the game. Returns [] when nobody qualifies.
+    """
+    box_scores = _real_games(league.box_scores(week=week))
+    slots = []
+    for m in box_scores:
+        for lu in (m.home_lineup, m.away_lineup):
+            s_ = [p.slot_position for p in lu if p.slot_position not in ('BE', 'IR')]
+            if len(s_) > len(slots):
+                slots = s_
+    bullets = []
+    for m in box_scores:
+        for team, score, lineup, opp, opp_score in ((m.home_team, m.home_score, m.home_lineup, m.away_team, m.away_score),
+                                                    (m.away_team, m.away_score, m.away_lineup, m.home_team, m.home_score)):
+            if score >= opp_score:
+                continue
+            found, gain = missing_person(lineup, slots)
+            if not found or score + gain <= opp_score:
+                continue
+            what = []
+            for slot, who, sub in found:
+                name = SLOT_NAMES.get(slot, slot)
+                what.append(f'Started {who.name} ({name}), who didn\'t play' if who else f'Left the {name} spot empty')
+            subs = [f'{sub.name} ({sub.points:.2f})' for _, _, sub in found if sub]
+            bullets.append(f'{util.owner_name(team)} lost to {util.owner_name(opp)} by {opp_score - score:.2f}')
+            bullets += what
+            bullets.append(f'{" and ".join(subs)} sat on the bench. That was the game')
+    return ['🕵️ Missing Person 🕵️', bullets] if bullets else []
+
+
 def format_trophies(text):
     """
     Turns ['header', '👑 High score 👑', 'Ann with 150 points', ...] into a readable post:
@@ -901,7 +974,8 @@ def format_trophies(text):
         parts = title.split(' ')
         if len(parts) > 2 and parts[0] == parts[-1]:
             title = ' '.join(parts[:-1])          # '👑 High score 👑' -> '👑 High score'
-        out += ['', title.upper()] + [f'  • {x.strip()}' for x in line.split('. ') if x.strip()]
+        bullets = line if isinstance(line, list) else [x.strip() for x in line.split('. ') if x.strip()]
+        out += ['', title.upper()] + [f'  • {x}' for x in bullets]
     return '\n'.join(out)
 
 
@@ -976,6 +1050,7 @@ def get_trophies(league, week=None, recap=False):
 
     text = ['🏆 TROPHIES OF THE WEEK'] + high_score_str + low_score_str + blowout_str + close_score_str + \
         get_lucky_trophy(league, week) + get_achievers_trophy(league, week) + optimal_team_scores(league, week)
+    text += get_missing_person_trophy(league, week)
     return format_trophies(text)
 
 
