@@ -170,3 +170,14 @@ def test_defense_on_bye_with_another_missing_player():
 def test_no_gacy_when_no_available_defense_was_enough():
     lg = defense_league(ANN_NO_DST, [dst('Jets D/ST', -3)])               # Bills (8) was rostered by Bob
     assert espn.get_missing_person_trophy(lg, 1) == []
+
+
+def test_regular_season_counts_every_game_but_playoffs_only_the_bracket():
+    lg = league_with(GACY_ANN, FULL_BOB)
+    assert [w['team'].team_id for w in espn.gacy_winners(lg, 3)] == [1]       # regular season
+    for m in lg.box_scores(week=3):
+        m.is_playoff, m.matchup_type = True, 'LOSERS_CONSOLATION_LADDER'
+    assert espn.gacy_winners(lg, 3) == []                                       # out of the playoffs
+    for m in lg.box_scores(week=3):
+        m.matchup_type = 'WINNERS_BRACKET'
+    assert [w['team'].team_id for w in espn.gacy_winners(lg, 3)] == [1]       # in the playoffs
