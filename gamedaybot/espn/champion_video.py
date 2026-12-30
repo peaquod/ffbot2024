@@ -479,19 +479,20 @@ PLATINUM = [(244, 245, 250), (252, 236, 200), (255, 224, 160), (222, 232, 255), 
 
 class Fireworks:
     """Light platinum and champagne bursts that pop and fade above and around the top of the photo."""
-    def __init__(self, seed=11):
+    def __init__(self, seed=11, spots=None, glint_box=(60, 40, W - 60, 560), size=1.0):
         rnd = random.Random(seed)
-        spots = [(240, 150, 2), (845, 115, 10), (540, 70, 19), (115, 430, 28), (970, 385, 36),
-                 (330, 60, 45), (760, 190, 53), (540, 140, 62), (200, 300, 70), (890, 260, 78)]
+        spots = spots or [(240, 150, 2), (845, 115, 10), (540, 70, 19), (115, 430, 28), (970, 385, 36),
+                          (330, 60, 45), (760, 190, 53), (540, 140, 62), (200, 300, 70), (890, 260, 78)]
         self.bursts = []
         for x, y, t0 in spots:
             n = rnd.randint(54, 66)
             col = rnd.choice(PLATINUM)
-            speed = rnd.uniform(8.0, 10.5)
+            speed = rnd.uniform(8.0, 10.5) * size
             parts = [(2 * math.pi * j / n + rnd.uniform(-0.06, 0.06), speed * rnd.uniform(0.85, 1.1),
                       rnd.choice(PLATINUM) if rnd.random() < 0.25 else col) for j in range(n)]
             self.bursts.append((x, y, t0, parts))
-        self.glints = [(rnd.randrange(60, W - 60), rnd.randrange(40, 560), rnd.uniform(0, 6.28), rnd.uniform(9, 18))
+        gx0, gy0, gx1, gy1 = glint_box
+        self.glints = [(rnd.randrange(gx0, gx1), rnd.randrange(gy0, gy1), rnd.uniform(0, 6.28), rnd.uniform(9, 18))
                        for _ in range(26)]
 
     def draw(self, img, i):
@@ -626,41 +627,116 @@ class Rain:
             d.rectangle((xx, y, xx + s, y + h), fill=c + (230,))
 
 
+_RAYS = []
+
+
+def _rays():
+    """Champagne-gold light rays (a big square, rotated each frame), fading out from the centre."""
+    import numpy as np
+    from PIL import Image, ImageDraw
+    if not _RAYS:
+        n = 1500
+        im = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        c = n / 2
+        for k in range(24):
+            a0 = k * 2 * math.pi / 24
+            a1 = a0 + math.pi / 30
+            d.polygon([(c, c), (c + n * math.cos(a0), c + n * math.sin(a0)), (c + n * math.cos(a1), c + n * math.sin(a1))],
+                      fill=(255, 210, 110, 255))
+        yy, xx = np.mgrid[0:n, 0:n]
+        r = np.hypot(xx - c, yy - c) / (n / 2)
+        fall = (np.clip(1 - r, 0, 1) ** 1.3 * 165).astype(np.uint8)
+        arr = np.array(im)
+        arr[..., 3] = (arr[..., 3].astype(np.uint16) * fall // 255).astype(np.uint8)
+        _RAYS.append(Image.fromarray(arr, 'RGBA'))
+        # the glow: a bright white-gold core
+        g = (np.clip(1 - r * 1.35, 0, 1) ** 2.0 * 235).astype(np.uint8)
+        glow = np.zeros((n, n, 4), np.uint8)
+        glow[..., 0], glow[..., 1], glow[..., 2], glow[..., 3] = 255, 236, 180, g
+        _RAYS.append(Image.fromarray(glow, 'RGBA'))
+    return _RAYS
+
+
+def aura(bg, cx, cy, t, strength):
+    """The victory aura behind the champion: turning rays and a pulsing glow."""
+    from PIL import Image
+    rays, glow = _rays()
+    r = rays.rotate(t * 0.35, resample=Image.BILINEAR)
+    pulse = 0.85 + 0.15 * math.sin(t / 7)
+    for layer, k in ((r, strength), (glow, strength * pulse)):
+        if k < 1:
+            layer = layer.copy()
+            layer.putalpha(layer.getchannel('A').point(lambda v: int(v * k)))
+        bg.alpha_composite(layer, (int(cx - layer.width / 2), int(cy - layer.height / 2)))
+
+
+def glow_text(bg, y, text, f, fill, alpha=255):
+    """Text with a soft gold halo, so it shines."""
+    from PIL import Image, ImageDraw, ImageFilter
+    lay = Image.new('RGBA', (W, 260), (0, 0, 0, 0))
+    ImageDraw.Draw(lay).text(((W - text_w(text, f)) // 2, 60), text, font=f, fill=(255, 214, 90, alpha))
+    halo = lay.filter(ImageFilter.GaussianBlur(18))
+    halo.putalpha(halo.getchannel('A').point(lambda v: min(255, int(v * 1.8))))
+    bg.alpha_composite(halo, (0, y - 60))
+    sharp = Image.new('RGBA', (W, 260), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(sharp)
+    sd.text(((W - text_w(text, f)) // 2 + 4, 64), text, font=f, fill=(60, 36, 4, int(alpha * 0.7)))
+    sd.text(((W - text_w(text, f)) // 2, 60), text, font=f, fill=fill + (alpha,))
+    bg.alpha_composite(sharp, (0, y - 60))
+
+
+_FIN_FIREWORKS = Fireworks(seed=23, size=0.85, glint_box=(80, 1250, W - 80, 1880),
+                           spots=[(250, 1420, 4), (830, 1400, 12), (540, 1290, 22), (180, 1680, 34),
+                                  (900, 1660, 46), (300, 1330, 60), (780, 1300, 74), (220, 1530, 90),
+                                  (860, 1540, 106), (540, 1260, 124), (320, 1700, 142), (760, 1710, 158)])
+
+
 def finale_frame(name, year, record, playoff_record, stats, i, card=None, rain=None):
     from PIL import Image, ImageDraw
     bg = gradient((120, 84, 10), (16, 10, 2))
+    crown_at = 18 + len(stats) * 14 + 10
+    CY = 1510
+    if i >= crown_at:
+        aura(bg, W / 2, CY, i - crown_at, min(1.0, (i - crown_at) / 12))
     d = ImageDraw.Draw(bg)
     center_text(d, 110, 'FINAL RECORD', font(80, 'ExtraBold'), (255, 255, 255))
     t = min(1.0, i / 8)
     center_text(d, 210 - int(60 * (1 - t)), record, font(int(260 * (1.5 - 0.5 * t))), GOLD)
     center_text(d, 500, f'+ {playoff_record} IN THE PLAYOFFS', font(56, 'ExtraBold'), (255, 255, 255))
-    y = 610
+    y = 596
     for k, (em, line) in enumerate(stats):
         start = 18 + k * 14
         if i < start:
             break
         a = min(1.0, (i - start) / 6)
-        box = Image.new('RGBA', (W, 140), (0, 0, 0, 0))
+        box = Image.new('RGBA', (W, 120), (0, 0, 0, 0))
         bd = ImageDraw.Draw(box)
-        bd.rounded_rectangle((70, 0, W - 70, 124), radius=30, fill=(0, 0, 0, 150))
-        box.alpha_composite(emoji(em, 72), (105, 26))
-        bd.text((220, 62), line, font=fit_font(line, W - 70 - 220 - 30, 46, 'ExtraBold'), fill=(255, 255, 255), anchor='lm')
+        bd.rounded_rectangle((70, 0, W - 70, 106), radius=28, fill=(0, 0, 0, 160))
+        box.alpha_composite(emoji(em, 64), (108, 21))
+        bd.text((220, 53), line, font=fit_font(line, W - 70 - 220 - 30, 44, 'ExtraBold'), fill=(255, 255, 255), anchor='lm')
         if a < 1:
             box.putalpha(box.getchannel('A').point(lambda v: int(v * a)))
         bg.alpha_composite(box, (int(80 * (1 - a)), y))
-        y += 138
-    crown_at = 18 + len(stats) * 14 + 10
+        y += 118
     if i >= crown_at:
         t = min(1.0, (i - crown_at) / 10)
         sc = 0.5 + 0.5 * (1 - (1 - t) ** 3)
+        _FIN_FIREWORKS.draw(bg, i - crown_at)
         if card is not None:
             pc = card.resize((int(card.width * sc), int(card.height * sc)), Image.BILINEAR)
-            px, py = (W - pc.width) // 2, 1545 - pc.height // 2
+            px, py = (W - pc.width) // 2, CY - pc.height // 2
             bg.alpha_composite(pc, (px, py))
+            # the paddle banner along the frame's bottom border, as in the opening
+            ang = card.info.get('angle', 0)
+            dy = card.info.get('bottom_dy', card.height / 2 - 30) * sc
+            bar = single_oar(int(card.width * sc * 1.04)).rotate(ang, expand=True, resample=Image.BICUBIC)
+            bx, by = W / 2 + dy * math.sin(math.radians(ang)), CY + dy * math.cos(math.radians(ang))
+            bg.alpha_composite(bar, (int(bx - bar.width / 2), int(by - bar.height / 2)))
             k = emoji('👑', int(150 * sc))
-            bg.alpha_composite(k, ((W - k.width) // 2, py - int(k.height * 0.45)))
+            bg.alpha_composite(k, ((W - k.width) // 2, py - int(k.height * 0.55)))
             tr = emoji('🏆', int(150 * sc))
-            bg.alpha_composite(tr, (px + pc.width - int(tr.width * 0.6), py + pc.height - int(tr.height * 0.9)))
+            bg.alpha_composite(tr, (px + pc.width - int(tr.width * 0.35), py + pc.height // 2 - tr.height // 2))
         else:
             tr = emoji('🏆', int(250 * sc))
             bg.alpha_composite(tr, ((W - tr.width) // 2, 1530 - tr.height // 2))
@@ -668,7 +744,7 @@ def finale_frame(name, year, record, playoff_record, stats, i, card=None, rain=N
             bg.alpha_composite(k, ((W - k.width) // 2, 1530 - tr.height // 2 - int(k.height * 0.75)))
         if i >= crown_at + 10:
             a = int(255 * min(1.0, (i - crown_at - 10) / 6))
-            center_text(d, 1790, f'{year} CHAMPION', font(76, 'Black'), GOLD + (a,), shadow=False)
+            glow_text(bg, 1790, f'{year} CHAMPION', font(84, 'Black'), GOLD, a)
     if rain is not None and i >= crown_at:
         rain.draw(bg, i - crown_at)
     return bg
@@ -770,7 +846,7 @@ def render(data, out_path, photo_path=None, work_dir=None):
         photo = ImageOps.exif_transpose(Image.open(photo_path)).convert('RGBA')
         photo = _crop_portrait(photo)
         card = polaroid(photo, 640, INTRO_TILT)
-        fin_card = polaroid(photo, 260, -3)
+        fin_card = polaroid(photo, 300, -2)
     files, events, t = [], [], 0.0
     files.append(_scene(work, '000_intro', INTRO,
                         lambda i: intro_frame(name, year, len(weeks), card, i)))
