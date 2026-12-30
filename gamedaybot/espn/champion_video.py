@@ -243,7 +243,10 @@ def polaroid(photo, width, angle):
     ImageDraw.Draw(shadow).rectangle((30, 40, card.width + 30, card.height + 40), fill=(0, 0, 0, 140))
     shadow = shadow.filter(ImageFilter.GaussianBlur(18))
     shadow.alpha_composite(card, (30, 30))
-    return shadow.rotate(angle, expand=True, resample=Image.BICUBIC)
+    out = shadow.rotate(angle, expand=True, resample=Image.BICUBIC)
+    out.info['bottom_dy'] = card.height / 2 - int(width * 0.08) / 2     # centre of the bottom border
+    out.info['angle'] = angle
+    return out
 
 
 def _crop_portrait(photo, ratio=1.2):
@@ -345,6 +348,63 @@ def oar_sprite(length=560):
     return sprite
 
 
+def knob_paddle_sprite(length=560):
+    """The original gold canoe paddle: knob grip on the left, long tapered blade on the right."""
+    import math
+    from PIL import Image, ImageDraw, ImageFilter
+    if ('knob', length) in _OAR:
+        return _OAR[('knob', length)]
+    k = 3
+    th = int(round(70 * length / 560))
+    L, Hh = length * k, th * k
+    cy = Hh // 2
+    u = lambda v: v * length / 560 * k          # design units: a 560-long paddle
+    mask = Image.new('L', (L, Hh), 0)
+    d = ImageDraw.Draw(mask)
+    # knob grip: a flattened oval cap on a short neck
+    d.ellipse((u(2), cy - u(15), u(30), cy + u(15)), fill=255)
+    d.polygon([(u(18), cy - u(6)), (u(46), cy - u(4.6)), (u(46), cy + u(4.6)), (u(18), cy + u(6))], fill=255)
+    # shaft, slightly thicker toward the throat
+    d.polygon([(u(44), cy - u(4.8)), (u(352), cy - u(5.8)), (u(352), cy + u(5.8)), (u(44), cy + u(4.8))], fill=255)
+    # throat and blade: a long teardrop with a rounded tip
+    pts_top, pts_bot = [], []
+    for j in range(121):
+        t = j / 120
+        x = 345 + t * 212
+        w = 5.8 + 25 * (math.sin(min(1.0, t / 0.72) * math.pi / 2) ** 1.4)
+        if t > 0.86:
+            w *= math.sqrt(max(0.0, 1 - ((t - 0.86) / 0.14) ** 2))
+        pts_top.append((u(x), cy - u(w)))
+        pts_bot.append((u(x), cy + u(w)))
+    d.polygon(pts_top + pts_bot[::-1], fill=255)
+    gold = _gold_fill(L, Hh)
+    body = Image.new('RGBA', (L, Hh), (0, 0, 0, 0))
+    body.paste(gold, (0, 0), mask)
+    edge = mask.filter(ImageFilter.MaxFilter(int(u(2.6)) | 1))
+    sprite = Image.new('RGBA', (L, Hh), (0, 0, 0, 0))
+    sprite.paste(Image.new('RGBA', (L, Hh), (70, 40, 6, 255)), (0, 0), edge)
+    sprite.alpha_composite(body)
+    od = ImageDraw.Draw(sprite)
+    lw = lambda v: max(1, int(u(v)))
+    # grip details, a leather wrap on the upper shaft, a collar at the throat
+    od.ellipse((u(7), cy - u(10), u(18), cy - u(3)), fill=(255, 246, 200, 200))
+    for gx in range(56, 112, 9):
+        od.line((u(gx), cy - u(4.8), u(gx - 5), cy + u(4.8)), fill=(110, 66, 12, 235), width=lw(1.5))
+    od.line((u(56), cy - u(5.5), u(56), cy + u(5.5)), fill=(70, 40, 6, 255), width=lw(1.4))
+    od.line((u(112), cy - u(5.5), u(112), cy + u(5.5)), fill=(70, 40, 6, 255), width=lw(1.4))
+    od.rounded_rectangle((u(330), cy - u(7.6), u(346), cy + u(7.6)), radius=u(2), fill=(205, 150, 46, 255),
+                         outline=(70, 40, 6, 255), width=lw(1.2))
+    # shaft highlight, blade rib and a bevel line inside the blade edge
+    od.line((u(46), cy - u(2.2), u(328), cy - u(2.6)), fill=(255, 248, 210, 175), width=lw(1.5))
+    od.line((u(352), cy, u(548), cy), fill=(125, 80, 16, 255), width=lw(2.2))
+    od.line((u(360), cy - u(2.6), u(544), cy - u(2.6)), fill=(255, 244, 190, 200), width=lw(1.3))
+    bevel = [(x, y + (u(3.5) if y < cy else -u(3.5))) for x, y in pts_top[8:112]]
+    od.line(bevel, fill=(255, 240, 175, 150), width=lw(1.2))
+    sprite = sprite.resize((length, th), Image.LANCZOS)
+    _OAR[('knob', length)] = sprite
+    return sprite
+
+
 _CROSSED = {}
 
 
@@ -391,13 +451,14 @@ def crossed_oars(width=640, angle=15):
     return canvas
 
 
-ORNAMENT = 'crossed'          # under the intro photo: 'crossed' paddles or a 'single' one lying flat
+ORNAMENT = 'single'           # under the intro photo: a 'single' paddle across the frame, or 'crossed'
+INTRO_TILT = 2                # degrees the intro photo is tilted; the paddle banner follows it
 
 
 def single_oar(width=700):
-    """One gold paddle lying flat under the photo, with a drop shadow."""
+    """One gold paddle lying flat (the original knob-grip paddle), with a drop shadow."""
     from PIL import Image
-    oar = oar_sprite(width)
+    oar = knob_paddle_sprite(width)
     canvas = Image.new('RGBA', (width + 40, oar.height + 30), (0, 0, 0, 0))
     sh = Image.new('RGBA', oar.size, (0, 0, 0, 0))
     sh.putalpha(oar.getchannel('A').point(lambda a: int(a * 0.45)))
@@ -407,7 +468,7 @@ def single_oar(width=700):
 
 
 def intro_frame(name, year, n_weeks, card, i):
-    from PIL import ImageDraw
+    from PIL import Image, ImageDraw
     bg = gradient((80, 56, 8), (12, 8, 2))
     bg.alpha_composite(confetti_layer(1, 110))
     d = ImageDraw.Draw(bg)
@@ -415,17 +476,31 @@ def intro_frame(name, year, n_weeks, card, i):
     sc = 0.5 + 0.5 * (1 - (1 - t) ** 3)
     if card is not None:
         pc = card.resize((int(card.width * sc), int(card.height * sc)))
-        # the crossed oars under the photo, sweeping in just after it
-        if i >= 8:
-            t2 = min(1.0, (i - 8) / 10)
-            ease = 1 - (1 - t2) ** 3
-            oars = crossed_oars(660, 3 + 12 * ease) if ORNAMENT == 'crossed' else single_oar(int(700 * (0.6 + 0.4 * ease)))
-            if ease < 1:
-                oars = oars.copy()
-                oars.putalpha(oars.getchannel('A').point(lambda a: int(a * ease)))
-            bg.alpha_composite(oars, ((W - oars.width) // 2, 1195 - oars.height // 2))
-        bg.alpha_composite(pc, ((W - pc.width) // 2, 640 - pc.height // 2))
-        y0 = 1335
+        if ORNAMENT == 'crossed':
+            if i >= 8:
+                ease = 1 - (1 - min(1.0, (i - 8) / 10)) ** 3
+                oars = crossed_oars(660, 3 + 12 * ease)
+                if ease < 1:
+                    oars = oars.copy()
+                    oars.putalpha(oars.getchannel('A').point(lambda a: int(a * ease)))
+                bg.alpha_composite(oars, ((W - oars.width) // 2, 1195 - oars.height // 2))
+            bg.alpha_composite(pc, ((W - pc.width) // 2, 640 - pc.height // 2))
+            y0 = 1335
+        else:
+            bg.alpha_composite(pc, ((W - pc.width) // 2, 640 - pc.height // 2))
+            # the paddle lies along the frame's bottom border like a banner, at the frame's angle
+            if i >= 10:
+                ease = 1 - (1 - min(1.0, (i - 10) / 9)) ** 3
+                ang = card.info.get('angle', 0)
+                dy = card.info.get('bottom_dy', card.height / 2 - 60) * sc
+                bx = W / 2 + dy * math.sin(math.radians(ang))
+                by = 640 + dy * math.cos(math.radians(ang))
+                bar = single_oar(int(card.width * sc * 1.04)).rotate(ang, expand=True, resample=Image.BICUBIC)
+                if ease < 1:
+                    bar = bar.copy()
+                    bar.putalpha(bar.getchannel('A').point(lambda a: int(a * ease)))
+                bg.alpha_composite(bar, (int(bx - bar.width / 2 - 40 * (1 - ease)), int(by - bar.height / 2)))
+            y0 = 1290
     else:
         e = emoji('🏆', int(420 * sc))
         bg.alpha_composite(e, ((W - e.width) // 2, 600 - e.height // 2))
@@ -603,7 +678,7 @@ def render(data, out_path, photo_path=None, work_dir=None):
         from PIL import ImageOps
         photo = ImageOps.exif_transpose(Image.open(photo_path)).convert('RGBA')
         photo = _crop_portrait(photo)
-        card = polaroid(photo, 640, 4)
+        card = polaroid(photo, 640, INTRO_TILT)
         fin_card = polaroid(photo, 260, -3)
     files, events, t = [], [], 0.0
     files.append(_scene(work, '000_intro', INTRO,
