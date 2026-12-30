@@ -1,0 +1,2045 @@
+[
+ {
+  "week": 15,
+  "team": "Vince",
+  "opp": "Sean",
+  "score": 95.5,
+  "opp_score": 142.44,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Jaylen Warren",
+    "RB",
+    3.9,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Matthew Stafford",
+    "QB",
+    15.0,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Antonio Williams",
+    "WR",
+    12.6,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Travis Etienne Jr.",
+    "RB",
+    12.9,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Evan McPherson",
+    "K",
+    10.0,
+    [
+     "K",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Browns D/ST",
+    "D/ST",
+    5.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Sean",
+  "opp": "Vince",
+  "score": 142.44,
+  "opp_score": 95.5,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Jordan Mason",
+    "RB",
+    3.3,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Emmett Johnson",
+    "RB",
+    1.9,
+    [
+     "Rookie",
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Braelon Allen",
+    "RB",
+    19.1,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "C.J. Stroud",
+    "QB",
+    8.9,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Tyler Higbee",
+    "TE",
+    0.9,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Josh Williams",
+    "RB",
+    6.2,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Max",
+  "opp": "Mickey",
+  "score": 140.14,
+  "opp_score": 72.68,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Bills D/ST",
+    "D/ST",
+    -1.0,
+    5.0,
+    100,
+    "NORMAL",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "Luther Burden III",
+    "WR",
+    18.2,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Brandon Aubrey",
+    "K",
+    6.0,
+    [
+     "K",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Hunter Henry",
+    "TE",
+    12.5,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Corey Kiner",
+    "RB",
+    2.2,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Michael Mayer",
+    "TE",
+    2.8,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Emanuel Wilson",
+    "RB",
+    10.1,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Mickey",
+  "opp": "Max",
+  "score": 72.68,
+  "opp_score": 140.14,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Drake London",
+    "WR",
+    0.0,
+    12.01,
+    100,
+    "QUESTIONABLE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "DK Metcalf",
+    "WR",
+    9.7,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Kyle Monangai",
+    "RB",
+    12.4,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Rams D/ST",
+    "D/ST",
+    7.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Brian Robinson Jr.",
+    "RB",
+    5.8,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Shedeur Sanders",
+    "QB",
+    4.52,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Ted Hurst III",
+    "WR",
+    2.4,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Eric",
+  "opp": "Vern",
+  "score": 95.58,
+  "opp_score": 122.54,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "David Montgomery",
+    "RB",
+    0.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Jordan Addison",
+    "WR",
+    20.1,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Denzel Boston",
+    "WR",
+    2.1,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Mack Hollins",
+    "WR",
+    5.7,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Malachi Fields",
+    "WR",
+    1.0,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Lions D/ST",
+    "D/ST",
+    19.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Vern",
+  "opp": "Eric",
+  "score": 122.54,
+  "opp_score": 95.58,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Javonte Williams",
+    "RB",
+    8.8,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Michael Wilson",
+    "WR",
+    0.0,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Brock Purdy",
+    "QB",
+    22.58,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Bengals D/ST",
+    "D/ST",
+    -8.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Dalton Schultz",
+    "TE",
+    6.1,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Curry Tamale",
+  "opp": "Tony",
+  "score": 103.68,
+  "opp_score": 91.16,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Jalen Coker",
+    "WR",
+    3.3,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Kaelon Black",
+    "RB",
+    9.1,
+    [
+     "Rookie",
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Tre Tucker",
+    "WR",
+    8.5,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Buccaneers D/ST",
+    "D/ST",
+    5.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Sam Roush",
+    "TE",
+    3.7,
+    [
+     "Rookie",
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "J.K. Dobbins",
+    "RB",
+    6.1,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Tony",
+  "opp": "Curry Tamale",
+  "score": 91.16,
+  "opp_score": 103.68,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Xavier Worthy",
+    "WR",
+    1.7,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Patrick Mahomes",
+    "QB",
+    6.46,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Vikings D/ST",
+    "D/ST",
+    3.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Ollie Gordon II",
+    "RB",
+    0.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "DeMario Douglas",
+    "WR",
+    3.5,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Jaylen Wright",
+    "RB",
+    3.6,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Tim",
+  "opp": "Paul",
+  "score": 58.84,
+  "opp_score": 117.8,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Jakobi Meyers",
+    "WR",
+    0.0,
+    7.42,
+    100,
+    "ACTIVE",
+    false
+   ],
+   [
+    "Dominic Zvada",
+    "K",
+    0.0,
+    0.0,
+    100,
+    "ACTIVE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "Marvin Harrison Jr.",
+    "WR",
+    13.8,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Chris Rodriguez Jr.",
+    "RB",
+    1.5,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Elic Ayomanor",
+    "WR",
+    16.0,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Devin Singletary",
+    "RB",
+    0.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Konata Mumpfield",
+    "WR",
+    13.9,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Cade Otton",
+    "TE",
+    4.2,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "team": "Paul",
+  "opp": "Tim",
+  "score": 117.8,
+  "opp_score": 58.84,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Jaylen Waddle",
+    "WR",
+    8.9,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Alvin Kamara",
+    "RB",
+    1.4,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Trevor Lawrence",
+    "QB",
+    0.0,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Keenan Allen",
+    "WR",
+    2.3,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Brenton Strange",
+    "TE",
+    3.0,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Panthers D/ST",
+    "D/ST",
+    2.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 15,
+  "gacy": []
+ },
+ {
+  "week": 16,
+  "team": "Brian",
+  "opp": "Sean",
+  "score": 124.98,
+  "opp_score": 118.48,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Rashee Rice",
+    "WR",
+    15.6,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Tyler Warren",
+    "TE",
+    17.8,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "RJ Harvey",
+    "RB",
+    10.7,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Jordan Love",
+    "QB",
+    15.2,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "KC Concepcion",
+    "WR",
+    4.0,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Jordyn Tyson",
+    "WR",
+    11.6,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Sean",
+  "opp": "Brian",
+  "score": 118.48,
+  "opp_score": 124.98,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Tommy Tremble",
+    "TE",
+    -0.1,
+    7.68,
+    100,
+    "ACTIVE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "Jacory Croskey-Merritt",
+    "RB",
+    20.7,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Steelers D/ST",
+    "D/ST",
+    10.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Emmett Johnson",
+    "RB",
+    4.3,
+    [
+     "Rookie",
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "C.J. Stroud",
+    "QB",
+    14.06,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Samaje Perine",
+    "RB",
+    30.1,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Tank Bigsby",
+    "RB",
+    12.7,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Phillip",
+  "opp": "Max",
+  "score": 99.3,
+  "opp_score": 91.3,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Stefon Diggs",
+    "WR",
+    1.2,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Aaron Jones Sr.",
+    "RB",
+    11.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Kirk Cousins",
+    "QB",
+    13.34,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "49ers D/ST",
+    "D/ST",
+    5.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Dylan Sampson",
+    "RB",
+    6.6,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Harrison Wallace III",
+    "WR",
+    7.0,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Max",
+  "opp": "Phillip",
+  "score": 91.3,
+  "opp_score": 99.3,
+  "type": "WINNERS_BRACKET",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Jameson Williams",
+    "WR",
+    13.0,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Luther Burden III",
+    "WR",
+    3.7,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Brandon Aubrey",
+    "K",
+    8.0,
+    [
+     "K",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Hunter Henry",
+    "TE",
+    2.7,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Corey Kiner",
+    "RB",
+    2.4,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Michael Mayer",
+    "TE",
+    0.0,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Vince",
+  "opp": "Mickey",
+  "score": 115.52,
+  "opp_score": 86.42,
+  "type": "WINNERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Chase Brown",
+    "RB",
+    0.0,
+    0.0,
+    100,
+    "ACTIVE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "Jaylen Warren",
+    "RB",
+    3.6,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Tyler Allgeier",
+    "RB",
+    14.5,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Matthew Stafford",
+    "QB",
+    3.64,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Antonio Williams",
+    "WR",
+    18.8,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Evan McPherson",
+    "K",
+    13.0,
+    [
+     "K",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Chiefs D/ST",
+    "D/ST",
+    14.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Mickey",
+  "opp": "Vince",
+  "score": 86.42,
+  "opp_score": 115.52,
+  "type": "WINNERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Bijan Robinson",
+    "RB",
+    0.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Drake London",
+    "WR",
+    0.0,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Kyren Williams",
+    "RB",
+    7.6,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Deebo Samuel Sr.",
+    "WR",
+    0.0,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Packers D/ST",
+    "D/ST",
+    7.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Isiah Pacheco",
+    "RB",
+    0.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Vern",
+  "opp": "Curry Tamale",
+  "score": 87.4,
+  "opp_score": 71.02,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Michael Wilson",
+    "WR",
+    0.0,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Dalton Kincaid",
+    "TE",
+    14.6,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Brock Purdy",
+    "QB",
+    2.64,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Ravens D/ST",
+    "D/ST",
+    10.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Dalton Schultz",
+    "TE",
+    0.0,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Curry Tamale",
+  "opp": "Vern",
+  "score": 71.02,
+  "opp_score": 87.4,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Mike Evans",
+    "RB/WR/TE",
+    0.0,
+    0.0,
+    100,
+    "QUESTIONABLE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "Jalen Coker",
+    "WR",
+    12.3,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Kaelon Black",
+    "RB",
+    1.0,
+    [
+     "Rookie",
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Tre Tucker",
+    "WR",
+    1.3,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Buccaneers D/ST",
+    "D/ST",
+    12.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Sam Roush",
+    "TE",
+    2.5,
+    [
+     "Rookie",
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "J.K. Dobbins",
+    "RB",
+    9.4,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Eric",
+  "opp": "Paul",
+  "score": 86.6,
+  "opp_score": 98.04,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Zach Charbonnet",
+    "RB/WR/TE",
+    0.0,
+    0.0,
+    100,
+    "QUESTIONABLE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "David Montgomery",
+    "RB",
+    0.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Jordan Addison",
+    "WR",
+    4.7,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Denzel Boston",
+    "WR",
+    16.4,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Mack Hollins",
+    "WR",
+    0.0,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Malachi Fields",
+    "WR",
+    1.4,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Lions D/ST",
+    "D/ST",
+    7.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Paul",
+  "opp": "Eric",
+  "score": 98.04,
+  "opp_score": 86.6,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [],
+  "bench": [
+   [
+    "Jaylen Waddle",
+    "WR",
+    7.4,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Alvin Kamara",
+    "RB",
+    9.8,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Caleb Douglas",
+    "WR",
+    22.0,
+    [
+     "Rookie",
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Brenton Strange",
+    "TE",
+    6.0,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Bryce Young",
+    "QB",
+    13.28,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Panthers D/ST",
+    "D/ST",
+    17.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Tony",
+  "opp": "Tim",
+  "score": 58.34,
+  "opp_score": 78.14,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Saquon Barkley",
+    "RB",
+    0.0,
+    0.0,
+    100,
+    "INJURY_RESERVE",
+    false
+   ],
+   [
+    "Carnell Tate",
+    "WR",
+    0.0,
+    0.0,
+    100,
+    "QUESTIONABLE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "Xavier Worthy",
+    "WR",
+    0.2,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Patrick Mahomes",
+    "QB",
+    13.84,
+    [
+     "QB",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Vikings D/ST",
+    "D/ST",
+    7.0,
+    [
+     "D/ST",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Ollie Gordon II",
+    "RB",
+    14.3,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "DeMario Douglas",
+    "WR",
+    0.8,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Jaylen Wright",
+    "RB",
+    1.3,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "team": "Tim",
+  "opp": "Tony",
+  "score": 78.14,
+  "opp_score": 58.34,
+  "type": "LOSERS_CONSOLATION_LADDER",
+  "n_starters": 9,
+  "zero_starters": [
+   [
+    "Dominic Zvada",
+    "K",
+    0.0,
+    0.0,
+    100,
+    "ACTIVE",
+    false
+   ]
+  ],
+  "bench": [
+   [
+    "Marvin Harrison Jr.",
+    "WR",
+    15.6,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Chris Rodriguez Jr.",
+    "RB",
+    0.3,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Elic Ayomanor",
+    "WR",
+    5.7,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Devin Singletary",
+    "RB",
+    1.0,
+    [
+     "RB",
+     "RB/WR",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Konata Mumpfield",
+    "WR",
+    10.3,
+    [
+     "RB/WR",
+     "WR",
+     "WR/TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ],
+   [
+    "Cade Otton",
+    "TE",
+    3.6,
+    [
+     "WR/TE",
+     "TE",
+     "RB/WR/TE",
+     "OP",
+     "BE",
+     "IR"
+    ]
+   ]
+  ]
+ },
+ {
+  "week": 16,
+  "gacy": []
+ }
+]
