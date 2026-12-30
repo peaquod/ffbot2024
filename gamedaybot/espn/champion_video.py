@@ -561,7 +561,8 @@ def intro_frame(name, year, n_weeks, card, i):
     bg = gradient((80, 56, 8), (12, 8, 2))
     bg.alpha_composite(confetti_layer(1, 110))
     if card is not None:
-        bg.alpha_composite(_halo())
+        if i >= 4:
+            aura(bg, W / 2, 640, i - 4, min(1.0, (i - 4) / 14))
         _FIREWORKS.draw(bg, i)
     d = ImageDraw.Draw(bg)
     t = min(1.0, i / 12)
@@ -602,7 +603,7 @@ def intro_frame(name, year, n_weeks, card, i):
         center_text(d, y0, f'THE {year} SEASON OF', font(70, 'ExtraBold'), (255, 255, 255, a), shadow=False)
     if i >= 24:
         a = int(255 * min(1.0, (i - 24) / 6))
-        center_text(d, y0 + 90, name.upper(), fit_font(name.upper(), 960, 240), GOLD + (a,), shadow=False)
+        glow_text(bg, y0 + 90, name.upper(), fit_font(name.upper(), 960, 240), GOLD, a)
     if i >= 40:
         a = int(255 * min(1.0, (i - 40) / 8))
         center_text(d, y0 + 390, f'a championship in {n_weeks} weeks', font(58, 'SemiBold'), (255, 255, 255, a),
@@ -674,16 +675,19 @@ def aura(bg, cx, cy, t, strength):
 def glow_text(bg, y, text, f, fill, alpha=255):
     """Text with a soft gold halo, so it shines."""
     from PIL import Image, ImageDraw, ImageFilter
-    lay = Image.new('RGBA', (W, 260), (0, 0, 0, 0))
-    ImageDraw.Draw(lay).text(((W - text_w(text, f)) // 2, 60), text, font=f, fill=(255, 214, 90, alpha))
+    pad = 60
+    hh = f.getbbox(text)[3] + 2 * pad
+    x = (W - text_w(text, f)) // 2
+    lay = Image.new('RGBA', (W, hh), (0, 0, 0, 0))
+    ImageDraw.Draw(lay).text((x, pad), text, font=f, fill=(255, 214, 90, alpha))
     halo = lay.filter(ImageFilter.GaussianBlur(18))
     halo.putalpha(halo.getchannel('A').point(lambda v: min(255, int(v * 1.8))))
-    bg.alpha_composite(halo, (0, y - 60))
-    sharp = Image.new('RGBA', (W, 260), (0, 0, 0, 0))
+    bg.alpha_composite(halo, (0, y - pad))
+    sharp = Image.new('RGBA', (W, hh), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sharp)
-    sd.text(((W - text_w(text, f)) // 2 + 4, 64), text, font=f, fill=(60, 36, 4, int(alpha * 0.7)))
-    sd.text(((W - text_w(text, f)) // 2, 60), text, font=f, fill=fill + (alpha,))
-    bg.alpha_composite(sharp, (0, y - 60))
+    sd.text((x + 4, pad + 4), text, font=f, fill=(60, 36, 4, int(alpha * 0.7)))
+    sd.text((x, pad), text, font=f, fill=fill + (alpha,))
+    bg.alpha_composite(sharp, (0, y - pad))
 
 
 _FIN_FIREWORKS = Fireworks(seed=23, size=0.85, glint_box=(80, 1250, W - 80, 1880),
