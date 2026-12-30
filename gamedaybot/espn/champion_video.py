@@ -256,6 +256,140 @@ def _crop_portrait(photo, ratio=1.2):
     return photo.crop((x, 0, x + nw, h))
 
 
+def _gold_fill(w, h, stops=None):
+    """A gold gradient across the height (light from above), like the trophy."""
+    import numpy as np
+    from PIL import Image
+    stops = stops or [(0.0, (95, 60, 12)), (0.22, (225, 172, 60)), (0.38, (255, 238, 160)),
+                      (0.55, (240, 192, 80)), (0.8, (170, 118, 28)), (1.0, (80, 48, 8))]
+    ys = np.linspace(0, 1, h)
+    col = np.zeros((h, 3))
+    for c in range(3):
+        col[:, c] = np.interp(ys, [t for t, _ in stops], [v[c] for _, v in stops])
+    arr = np.repeat(col[:, None, :], w, axis=1).astype(np.uint8)
+    return Image.fromarray(arr, 'RGB').convert('RGBA')
+
+
+_OAR = {}
+
+
+def oar_sprite(length=560):
+    """One detailed gold canoe paddle, lying flat: knob grip on the left, long blade on the right."""
+    import math
+    from PIL import Image, ImageDraw, ImageFilter
+    if length in _OAR:
+        return _OAR[length]
+    k = 3
+    L, Hh = length * k, 70 * k
+    cy = Hh // 2
+    u = lambda v: v * length / 560 * k          # design units: a 560-long paddle
+    mask = Image.new('L', (L, Hh), 0)
+    d = ImageDraw.Draw(mask)
+    # knob grip: a flattened oval cap on a short neck
+    d.ellipse((u(2), cy - u(15), u(30), cy + u(15)), fill=255)
+    d.polygon([(u(18), cy - u(6)), (u(46), cy - u(4.6)), (u(46), cy + u(4.6)), (u(18), cy + u(6))], fill=255)
+    # shaft, slightly thicker toward the throat
+    d.polygon([(u(44), cy - u(4.8)), (u(352), cy - u(5.8)), (u(352), cy + u(5.8)), (u(44), cy + u(4.8))], fill=255)
+    # throat and blade: a long teardrop with a rounded tip
+    pts_top, pts_bot = [], []
+    for j in range(121):
+        t = j / 120
+        x = 345 + t * 212
+        w = 5.8 + 25 * (math.sin(min(1.0, t / 0.72) * math.pi / 2) ** 1.4)
+        if t > 0.86:
+            w *= math.sqrt(max(0.0, 1 - ((t - 0.86) / 0.14) ** 2))
+        pts_top.append((u(x), cy - u(w)))
+        pts_bot.append((u(x), cy + u(w)))
+    d.polygon(pts_top + pts_bot[::-1], fill=255)
+    gold = _gold_fill(L, Hh)
+    body = Image.new('RGBA', (L, Hh), (0, 0, 0, 0))
+    body.paste(gold, (0, 0), mask)
+    edge = mask.filter(ImageFilter.MaxFilter(int(u(2.6)) | 1))
+    sprite = Image.new('RGBA', (L, Hh), (0, 0, 0, 0))
+    sprite.paste(Image.new('RGBA', (L, Hh), (70, 40, 6, 255)), (0, 0), edge)
+    sprite.alpha_composite(body)
+    od = ImageDraw.Draw(sprite)
+    lw = lambda v: max(1, int(u(v)))
+    # grip details, a leather wrap on the upper shaft, a collar at the throat
+    od.ellipse((u(7), cy - u(10), u(18), cy - u(3)), fill=(255, 246, 200, 200))
+    for gx in range(56, 112, 9):
+        od.line((u(gx), cy - u(4.8), u(gx - 5), cy + u(4.8)), fill=(110, 66, 12, 235), width=lw(1.5))
+    od.line((u(56), cy - u(5.5), u(56), cy + u(5.5)), fill=(70, 40, 6, 255), width=lw(1.4))
+    od.line((u(112), cy - u(5.5), u(112), cy + u(5.5)), fill=(70, 40, 6, 255), width=lw(1.4))
+    od.rounded_rectangle((u(330), cy - u(7.6), u(346), cy + u(7.6)), radius=u(2), fill=(205, 150, 46, 255),
+                         outline=(70, 40, 6, 255), width=lw(1.2))
+    # shaft highlight, blade rib and a bevel line inside the blade edge
+    od.line((u(46), cy - u(2.2), u(328), cy - u(2.6)), fill=(255, 248, 210, 175), width=lw(1.5))
+    od.line((u(352), cy, u(548), cy), fill=(125, 80, 16, 255), width=lw(2.2))
+    od.line((u(360), cy - u(2.6), u(544), cy - u(2.6)), fill=(255, 244, 190, 200), width=lw(1.3))
+    bevel = [(x, y + (u(3.5) if y < cy else -u(3.5))) for x, y in pts_top[8:112]]
+    od.line(bevel, fill=(255, 240, 175, 150), width=lw(1.2))
+    sprite = sprite.resize((length, 70), Image.LANCZOS)
+    _OAR[length] = sprite
+    return sprite
+
+
+_CROSSED = {}
+
+
+def crossed_oars(width=640, angle=15):
+    """Two gold paddles crossed under the photo: knob grips at the top corners, blades sweeping
+    down and out, a gold football medallion where the shafts cross."""
+    import math
+    from PIL import Image, ImageDraw
+    key = (width, round(angle, 2))
+    if key in _CROSSED:
+        return _CROSSED[key]
+    length = int(width / math.cos(math.radians(max(angle, 0.1))))
+    oar = oar_sprite(length)
+    canvas = Image.new('RGBA', (width + 120, int(width * math.tan(math.radians(angle))) + 160), (0, 0, 0, 0))
+    cx, cy = canvas.width // 2, canvas.height // 2
+    # grip top-right, blade bottom-left (behind); grip top-left, blade bottom-right (in front)
+    for flip, ang in ((True, angle), (False, -angle)):
+        o = oar.transpose(Image.FLIP_LEFT_RIGHT) if flip else oar
+        r = o.rotate(ang, expand=True, resample=Image.BICUBIC)
+        pos = (cx - r.width // 2, cy - r.height // 2)
+        sh = Image.new('RGBA', r.size, (0, 0, 0, 0))
+        sh.putalpha(r.getchannel('A').point(lambda a: int(a * 0.45)))
+        canvas.alpha_composite(sh, (pos[0], pos[1] + 7))
+        canvas.alpha_composite(r, pos)
+    m = 24
+    med = Image.new('RGBA', (m * 6, m * 6), (0, 0, 0, 0))
+    ImageDraw.Draw(med).ellipse((0, 0, m * 6 - 1, m * 6 - 1), fill=(70, 40, 6, 255))
+    g = _gold_fill(m * 6 - 14, m * 6 - 14)
+    circ = Image.new('L', g.size, 0)
+    ImageDraw.Draw(circ).ellipse((0, 0, g.width - 1, g.height - 1), fill=255)
+    med.paste(g, (7, 7), circ)
+    ball = Image.new('L', med.size, 0)
+    ImageDraw.Draw(ball).ellipse((m * 1.25, m * 2.15, m * 4.75, m * 3.85), fill=255)
+    med.paste(Image.new('RGBA', med.size, (95, 52, 18, 255)), (0, 0), ball.rotate(-25, resample=Image.BICUBIC))
+    lace = Image.new('L', med.size, 0)
+    ld = ImageDraw.Draw(lace)
+    ld.line((m * 2.3, m * 3, m * 3.7, m * 3), fill=255, width=6)
+    for lx in (2.6, 3.0, 3.4):
+        ld.line((m * lx, m * 2.7, m * lx, m * 3.3), fill=255, width=5)
+    med.paste(Image.new('RGBA', med.size, (250, 240, 215, 255)), (0, 0), lace.rotate(-25, resample=Image.BICUBIC))
+    med = med.resize((m * 2, m * 2), Image.LANCZOS)
+    canvas.alpha_composite(med, (cx - m, cy - m))
+    _CROSSED[key] = canvas
+    return canvas
+
+
+ORNAMENT = 'crossed'          # under the intro photo: 'crossed' paddles or a 'single' one lying flat
+
+
+def single_oar(width=700):
+    """One gold paddle lying flat under the photo, with a drop shadow."""
+    from PIL import Image
+    oar = oar_sprite(width)
+    canvas = Image.new('RGBA', (width + 40, oar.height + 30), (0, 0, 0, 0))
+    sh = Image.new('RGBA', oar.size, (0, 0, 0, 0))
+    sh.putalpha(oar.getchannel('A').point(lambda a: int(a * 0.45)))
+    canvas.alpha_composite(sh, (20, 22))
+    canvas.alpha_composite(oar, (20, 15))
+    return canvas
+
+
 def intro_frame(name, year, n_weeks, card, i):
     from PIL import ImageDraw
     bg = gradient((80, 56, 8), (12, 8, 2))
@@ -265,8 +399,17 @@ def intro_frame(name, year, n_weeks, card, i):
     sc = 0.5 + 0.5 * (1 - (1 - t) ** 3)
     if card is not None:
         pc = card.resize((int(card.width * sc), int(card.height * sc)))
+        # the crossed oars under the photo, sweeping in just after it
+        if i >= 8:
+            t2 = min(1.0, (i - 8) / 10)
+            ease = 1 - (1 - t2) ** 3
+            oars = crossed_oars(660, 3 + 12 * ease) if ORNAMENT == 'crossed' else single_oar(int(700 * (0.6 + 0.4 * ease)))
+            if ease < 1:
+                oars = oars.copy()
+                oars.putalpha(oars.getchannel('A').point(lambda a: int(a * ease)))
+            bg.alpha_composite(oars, ((W - oars.width) // 2, 1195 - oars.height // 2))
         bg.alpha_composite(pc, ((W - pc.width) // 2, 640 - pc.height // 2))
-        y0 = 1290
+        y0 = 1335
     else:
         e = emoji('🏆', int(420 * sc))
         bg.alpha_composite(e, ((W - e.width) // 2, 600 - e.height // 2))

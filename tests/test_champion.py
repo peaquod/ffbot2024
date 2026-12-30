@@ -44,8 +44,9 @@ def load(scoring_period=None):
 def test_report_posts():
     lg, teams = load()
     posts = champion.get_champion_report(lg)
-    assert len(posts) == 3
-    crown, honest, roast = posts
+    assert len(posts) == 4
+    crown, honest, roast, photo = posts
+    assert photo['text'] == '📸 Your 2026 champion: Brian 🏆' and photo['image'].endswith('media/photos/brian.jpg')
     assert crown.startswith('🏆🎊 THE CORONATION 🎊🏆\nAll hail your 2026 champion...\n\n👑 BRIAN 👑')
     assert '  • Regular season: 12-2, 1st seed' in crown
     assert '  • Championship: def. Sean 124.98 - 118.48 (by 6.50)' in crown
@@ -99,9 +100,9 @@ def test_tuesday_evening_slot_posts_it_once(monkeypatch):
         bot.espn_bot(f)                     # the season is over: these post nothing
     assert sent == []
     bot.espn_bot('champion_report_if_due')
-    assert sent[0].startswith('🏆🎊 THE CORONATION') and len(sent) == 3
+    assert sent[0].startswith('🏆🎊 THE CORONATION') and len(sent) == 4
     bot.espn_bot('champion_report_if_due')  # a second run that week posts nothing more
-    assert len(sent) == 3
+    assert len(sent) == 4
 
 
 def test_so_close_but_not_really_for_a_blowout(monkeypatch):
