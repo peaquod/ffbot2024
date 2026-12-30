@@ -22,6 +22,7 @@ else:
 
 
 VIDEO = 'media/champions/{year}/champion.mp4'
+BLOWOUT = 10        # points: lose the final by more than this and it wasn't that close
 
 
 def round_name(week, final_week):
@@ -223,7 +224,8 @@ def runner_up_roast(league, s, h=None):
         return ''
     name = util.owner_name(loser)
     margin = final['score'] - final['opp_score']
-    lines = ['🥈 THE BRIDESMAID 🥈', f'Somebody had to lose. {name}, come on down.', '',
+    blowout = margin > BLOWOUT
+    lines = ['🥈 SO CLOSE... BUT NOT REALLY 🥈' if blowout else '🥈 SO CLOSE 🥈', f'Somebody had to lose. {name}, come on down.', '',
              f"  • Lost the championship to {util.owner_name(s['champ'])} by {margin:.2f}"]
     mine = [g['score'] for g in s['games'] if g['team'] is loser]
     if mine:
@@ -263,7 +265,8 @@ def runner_up_roast(league, s, h=None):
                 lines.append('  • 🏆 Career titles: still 0')
     except Exception:
         pass
-    lines += ['', 'So close. Not close enough. Second place is the first loser. 🥈']
+    lines += ['', ('Not even close. ' if blowout else 'So close. Not close enough. ')
+              + 'Second place is just the first loser. 🥈']
     return history._footnote('\n'.join(lines))
 
 
