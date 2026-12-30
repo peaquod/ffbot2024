@@ -239,6 +239,13 @@ def polaroid(photo, width, angle):
     pad = int(width * 0.05)
     card = Image.new('RGBA', (ph.width + 2 * pad, ph.height + pad + int(width * 0.08)), (250, 248, 240, 255))
     card.paste(ph, (pad, pad))
+    cd = ImageDraw.Draw(card)
+    lw = max(2, width // 160)
+    # a fine platinum edge, and a hairline around the photo
+    for k, col in enumerate(((168, 172, 182), (226, 229, 236), (190, 194, 204))):
+        cd.rectangle((k, k, card.width - 1 - k, card.height - 1 - k), outline=col + (255,), width=1)
+    cd.rectangle((pad - lw * 2, pad - lw * 2, pad + ph.width + lw * 2 - 1, pad + ph.height + lw * 2 - 1),
+                 outline=(196, 200, 210, 255), width=max(1, lw // 2))
     shadow = Image.new('RGBA', (card.width + 60, card.height + 60), (0, 0, 0, 0))
     ImageDraw.Draw(shadow).rectangle((30, 40, card.width + 30, card.height + 40), fill=(0, 0, 0, 140))
     shadow = shadow.filter(ImageFilter.GaussianBlur(18))
@@ -467,10 +474,94 @@ def single_oar(width=700):
     return canvas
 
 
+PLATINUM = [(244, 245, 250), (252, 236, 200), (255, 224, 160), (222, 232, 255), (255, 250, 238)]
+
+
+class Fireworks:
+    """Light platinum and champagne bursts that pop and fade above and around the top of the photo."""
+    def __init__(self, seed=11):
+        rnd = random.Random(seed)
+        spots = [(240, 150, 2), (845, 115, 10), (540, 70, 19), (115, 430, 28), (970, 385, 36),
+                 (330, 60, 45), (760, 190, 53), (540, 140, 62), (200, 300, 70), (890, 260, 78)]
+        self.bursts = []
+        for x, y, t0 in spots:
+            n = rnd.randint(54, 66)
+            col = rnd.choice(PLATINUM)
+            speed = rnd.uniform(8.0, 10.5)
+            parts = [(2 * math.pi * j / n + rnd.uniform(-0.06, 0.06), speed * rnd.uniform(0.85, 1.1),
+                      rnd.choice(PLATINUM) if rnd.random() < 0.25 else col) for j in range(n)]
+            self.bursts.append((x, y, t0, parts))
+        self.glints = [(rnd.randrange(60, W - 60), rnd.randrange(40, 560), rnd.uniform(0, 6.28), rnd.uniform(9, 18))
+                       for _ in range(26)]
+
+    def draw(self, img, i):
+        from PIL import Image, ImageDraw, ImageFilter
+        lay = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(lay)
+        LIFE = 40
+        for x, y, t0, parts in self.bursts:
+            t = i - t0
+            if t < 0 or t > LIFE:
+                continue
+            fade = 1 - t / LIFE
+            for ang, v, col in parts:
+                def at(tt):
+                    r = v * tt * (1 - tt / (LIFE * 1.6))
+                    return x + r * math.cos(ang), y + r * math.sin(ang) + 0.045 * tt * tt
+                x1, y1 = at(t)
+                x0, y0 = at(max(0, t - 8))
+                a = int(235 * fade)
+                d.line((x0, y0, x1, y1), fill=col + (int(a * 0.5),), width=3)
+                xm, ym = at(max(0, t - 3))
+                d.line((xm, ym, x1, y1), fill=col + (int(a * 0.85),), width=4)
+                d.ellipse((x1 - 3, y1 - 3, x1 + 3, y1 + 3), fill=col + (a,))
+            if t < 6:                                   # the bright pop at the centre
+                rr = 10 + t * 4
+                d.ellipse((x - rr, y - rr, x + rr, y + rr), fill=(255, 252, 240, int(150 * (1 - t / 6))))
+        # twinkling four-point sparkles
+        for gx, gy, ph, sz in self.glints:
+            tw = max(0.0, math.sin(ph + i / 4.5))
+            if tw < 0.15:
+                continue
+            a = int(220 * tw)
+            r = sz * (0.6 + 0.4 * tw)
+            d.polygon([(gx, gy - r), (gx + r * 0.16, gy - r * 0.16), (gx + r, gy), (gx + r * 0.16, gy + r * 0.16),
+                       (gx, gy + r), (gx - r * 0.16, gy + r * 0.16), (gx - r, gy), (gx - r * 0.16, gy - r * 0.16)],
+                      fill=(250, 250, 255, a))
+        # soft glow: a blurred copy at quarter size, added under the sharp sparks
+        small = lay.resize((W // 4, H // 4), Image.BILINEAR).filter(ImageFilter.GaussianBlur(5))
+        glow = small.resize((W, H), Image.BILINEAR)
+        glow.putalpha(glow.getchannel('A').point(lambda v: min(255, int(v * 2.2))))
+        img.alpha_composite(glow)
+        img.alpha_composite(lay)
+
+
+_FIREWORKS = Fireworks()
+_HALO = []
+
+
+def _halo():
+    """A soft champagne glow behind the top of the photo."""
+    import numpy as np
+    from PIL import Image
+    if not _HALO:
+        yy, xx = np.mgrid[0:H, 0:W]
+        r = np.hypot((xx - W / 2) / 620, (yy - 300) / 520)
+        a = np.clip(1 - r, 0, 1) ** 2 * 95
+        arr = np.zeros((H, W, 4), np.uint8)
+        arr[..., 0], arr[..., 1], arr[..., 2] = 255, 238, 205
+        arr[..., 3] = a.astype(np.uint8)
+        _HALO.append(Image.fromarray(arr, 'RGBA'))
+    return _HALO[0]
+
+
 def intro_frame(name, year, n_weeks, card, i):
     from PIL import Image, ImageDraw
     bg = gradient((80, 56, 8), (12, 8, 2))
     bg.alpha_composite(confetti_layer(1, 110))
+    if card is not None:
+        bg.alpha_composite(_halo())
+        _FIREWORKS.draw(bg, i)
     d = ImageDraw.Draw(bg)
     t = min(1.0, i / 12)
     sc = 0.5 + 0.5 * (1 - (1 - t) ** 3)
@@ -682,7 +773,7 @@ def render(data, out_path, photo_path=None, work_dir=None):
         fin_card = polaroid(photo, 260, -3)
     files, events, t = [], [], 0.0
     files.append(_scene(work, '000_intro', INTRO,
-                        lambda i: intro_frame(name, year, len(weeks), card, i) if i <= 50 else None))
+                        lambda i: intro_frame(name, year, len(weeks), card, i)))
     t += INTRO / FPS
     reg, po = [0, 0, 0], [0, 0]
     for n, w in enumerate(weeks, 1):
