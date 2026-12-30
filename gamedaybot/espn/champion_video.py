@@ -274,57 +274,73 @@ _OAR = {}
 
 
 def oar_sprite(length=560):
-    """One detailed gold canoe paddle, lying flat: knob grip on the left, long blade on the right."""
+    """One detailed gold canoe paddle, lying flat: T-grip on the left, wide flat blade on the right."""
     import math
     from PIL import Image, ImageDraw, ImageFilter
     if length in _OAR:
         return _OAR[length]
     k = 3
-    L, Hh = length * k, 70 * k
+    L, Hh = length * k, 84 * k
     cy = Hh // 2
     u = lambda v: v * length / 560 * k          # design units: a 560-long paddle
+    lw = lambda v: max(1, int(u(v)))
+
+    def blade_half(x):
+        """Half-width of the throat and blade at design x (a sharp shoulder, then near-parallel sides)."""
+        if x < 322:
+            return 4.0
+        if x < 362:                              # the shoulder flares out quickly
+            t = (x - 322) / 40
+            return 4.0 + 22 * (1 - math.cos(t * math.pi / 2)) ** 0.8
+        w = 26 + 4 * math.sin(min(1.0, (x - 362) / 140) * math.pi / 2)
+        tip0 = 506                               # rounded tip
+        if x > tip0:
+            w *= math.sqrt(max(0.0, 1 - ((x - tip0) / (556 - tip0)) ** 2))
+        return w
+
+    xs = [322 + j * (556 - 322) / 200 for j in range(201)]
+    outline_top = [(u(x), cy - u(blade_half(x))) for x in xs]
+    outline_bot = [(u(x), cy + u(blade_half(x))) for x in xs]
     mask = Image.new('L', (L, Hh), 0)
     d = ImageDraw.Draw(mask)
-    # knob grip: a flattened oval cap on a short neck
-    d.ellipse((u(2), cy - u(15), u(30), cy + u(15)), fill=255)
-    d.polygon([(u(18), cy - u(6)), (u(46), cy - u(4.6)), (u(46), cy + u(4.6)), (u(18), cy + u(6))], fill=255)
-    # shaft, slightly thicker toward the throat
-    d.polygon([(u(44), cy - u(4.8)), (u(352), cy - u(5.8)), (u(352), cy + u(5.8)), (u(44), cy + u(4.8))], fill=255)
-    # throat and blade: a long teardrop with a rounded tip
-    pts_top, pts_bot = [], []
-    for j in range(121):
-        t = j / 120
-        x = 345 + t * 212
-        w = 5.8 + 25 * (math.sin(min(1.0, t / 0.72) * math.pi / 2) ** 1.4)
-        if t > 0.86:
-            w *= math.sqrt(max(0.0, 1 - ((t - 0.86) / 0.14) ** 2))
-        pts_top.append((u(x), cy - u(w)))
-        pts_bot.append((u(x), cy + u(w)))
-    d.polygon(pts_top + pts_bot[::-1], fill=255)
+    d.rounded_rectangle((u(2), cy - u(17), u(15), cy + u(17)), radius=u(6), fill=255)      # T-grip crossbar
+    d.polygon([(u(10), cy - u(6)), (u(30), cy - u(4)), (u(30), cy + u(4)), (u(10), cy + u(6))], fill=255)
+    d.rectangle((u(28), cy - u(4), u(326), cy + u(4)), fill=255)                         # shaft
+    d.polygon(outline_top + outline_bot[::-1], fill=255)                                 # throat + blade
     gold = _gold_fill(L, Hh)
     body = Image.new('RGBA', (L, Hh), (0, 0, 0, 0))
     body.paste(gold, (0, 0), mask)
+    # the flat face of the blade: an inset panel in a deeper gold, so it reads as a paddle
+    face = Image.new('L', (L, Hh), 0)
+    fx = [x for x in xs if x > 368 and x < 546]
+    inset = lambda x: max(0.0, blade_half(x) - 5.5)
+    ImageDraw.Draw(face).polygon([(u(x), cy - u(inset(x))) for x in fx] +
+                                 [(u(x), cy + u(inset(x))) for x in fx[::-1]], fill=255)
+    deep = _gold_fill(L, Hh, [(0.0, (120, 78, 16)), (0.3, (205, 150, 50)), (0.45, (240, 200, 105)),
+                              (0.6, (200, 145, 45)), (1.0, (100, 62, 10))])
+    body.paste(deep, (0, 0), face)
     edge = mask.filter(ImageFilter.MaxFilter(int(u(2.6)) | 1))
     sprite = Image.new('RGBA', (L, Hh), (0, 0, 0, 0))
     sprite.paste(Image.new('RGBA', (L, Hh), (70, 40, 6, 255)), (0, 0), edge)
     sprite.alpha_composite(body)
     od = ImageDraw.Draw(sprite)
-    lw = lambda v: max(1, int(u(v)))
-    # grip details, a leather wrap on the upper shaft, a collar at the throat
-    od.ellipse((u(7), cy - u(10), u(18), cy - u(3)), fill=(255, 246, 200, 200))
-    for gx in range(56, 112, 9):
-        od.line((u(gx), cy - u(4.8), u(gx - 5), cy + u(4.8)), fill=(110, 66, 12, 235), width=lw(1.5))
-    od.line((u(56), cy - u(5.5), u(56), cy + u(5.5)), fill=(70, 40, 6, 255), width=lw(1.4))
-    od.line((u(112), cy - u(5.5), u(112), cy + u(5.5)), fill=(70, 40, 6, 255), width=lw(1.4))
-    od.rounded_rectangle((u(330), cy - u(7.6), u(346), cy + u(7.6)), radius=u(2), fill=(205, 150, 46, 255),
-                         outline=(70, 40, 6, 255), width=lw(1.2))
-    # shaft highlight, blade rib and a bevel line inside the blade edge
-    od.line((u(46), cy - u(2.2), u(328), cy - u(2.6)), fill=(255, 248, 210, 175), width=lw(1.5))
-    od.line((u(352), cy, u(548), cy), fill=(125, 80, 16, 255), width=lw(2.2))
-    od.line((u(360), cy - u(2.6), u(544), cy - u(2.6)), fill=(255, 244, 190, 200), width=lw(1.3))
-    bevel = [(x, y + (u(3.5) if y < cy else -u(3.5))) for x, y in pts_top[8:112]]
-    od.line(bevel, fill=(255, 240, 175, 150), width=lw(1.2))
-    sprite = sprite.resize((length, 70), Image.LANCZOS)
+    dark = (70, 40, 6, 255)
+    # the inset panel's rim, a highlight along its top edge, and the centre ridge
+    od.line([(u(x), cy - u(inset(x))) for x in fx] + [(u(x), cy + u(inset(x))) for x in fx[::-1]]
+            + [(u(fx[0]), cy - u(inset(fx[0])))], fill=(110, 70, 12, 255), width=lw(1.3))
+    od.line([(u(x), cy - u(inset(x)) - u(2)) for x in fx], fill=(255, 245, 195, 210), width=lw(1.2))
+    od.line((u(332), cy, u(540), cy), fill=(255, 238, 170, 230), width=lw(2.4))
+    od.line((u(332), cy + u(2.2), u(540), cy + u(2.2)), fill=(110, 70, 12, 220), width=lw(1.2))
+    # grip highlight, a short leather wrap below the grip, a collar at the shoulder
+    od.line((u(5), cy - u(13), u(5), cy + u(13)), fill=(255, 246, 200, 200), width=lw(1.6))
+    for gx in range(40, 92, 8):
+        od.line((u(gx), cy - u(4), u(gx - 4), cy + u(4)), fill=(110, 66, 12, 235), width=lw(1.4))
+    for gx in (40, 92):
+        od.line((u(gx), cy - u(5), u(gx), cy + u(5)), fill=dark, width=lw(1.3))
+    od.rounded_rectangle((u(312), cy - u(6.5), u(324), cy + u(6.5)), radius=u(2), fill=(210, 155, 50, 255),
+                         outline=dark, width=lw(1.1))
+    od.line((u(30), cy - u(1.8), u(310), cy - u(1.8)), fill=(255, 248, 210, 170), width=lw(1.3))
+    sprite = sprite.resize((length, 84), Image.LANCZOS)
     _OAR[length] = sprite
     return sprite
 
