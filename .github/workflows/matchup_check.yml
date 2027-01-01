@@ -1,4 +1,4 @@
-name: One-off Week 16 Gacy check
+name: One-off draft history dump
 # Temporary: renders the champion video with a stand-in champion. Posts nothing.
 on:
   push:
@@ -16,8 +16,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install -r requirements.txt && python tmp_check/scan16.py
+      - run: pip install -r requirements.txt && python tmp_check/drafts.py
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add tmp_check/scan16.json && git commit -m "Save Week 16 scan" && git push
+          git add tmp_check/drafts.json && git commit -m "Save draft dump" && git push
