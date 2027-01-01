@@ -6,14 +6,21 @@ LID = int(os.environ['LEAGUE_ID'])
 out = {}
 for year in range(2022, 2027):
     try:
-        lg = League(league_id=LID, year=year)
+        s2, swid = os.environ.get('ESPN_S2', '').strip(), os.environ.get('SWID', '').strip()
+        lg = League(league_id=LID, year=year, espn_s2=s2, swid=swid) if s2 and swid else League(league_id=LID, year=year)
+        print(year, 'league ok; cookies', bool(s2 and swid))
         y = {'teams': {}, 'draft': [], 'players': {}, 'weeks': {}, 'settings': {}}
         y['settings'] = {'reg_season_count': lg.settings.reg_season_count, 'team_count': len(lg.teams),
                          'scoring': [(s.get('statId'), s.get('points')) for s in
                                      (getattr(lg.settings, 'scoring_format', None) or [])][:60]}
-        raw_teams = lg.espn_request.league_get(params={'view': ['mTeam', 'mSettings']})
-        counters = {t['id']: t.get('transactionCounter', {}) for t in raw_teams.get('teams', [])}
-        y['settings']['raw_scoring'] = raw_teams.get('settings', {}).get('scoringSettings', {}).get('scoringItems', [])
+        counters = {}
+        try:
+            raw_teams = lg.espn_request.league_get(params={'view': 'mTeam'})
+            counters = {t['id']: t.get('transactionCounter', {}) for t in raw_teams.get('teams', [])}
+            raw_set = lg.espn_request.league_get(params={'view': 'mSettings'})
+            y['settings']['raw_scoring'] = raw_set.get('settings', {}).get('scoringSettings', {}).get('scoringItems', [])
+        except Exception as e:
+            print(year, 'team/settings views failed:', e)
         for t in lg.teams:
             y['teams'][t.team_id] = {'owners': t.owners, 'wins': t.wins, 'losses': t.losses, 'ties': t.ties,
                                      'points_for': t.points_for, 'standing': t.standing,
@@ -28,8 +35,24 @@ for year in range(2022, 2027):
                                'keeper': p.keeper_status})
         ids = [p['playerId'] for p in y['draft']]
         filt = {'players': {'filterIds': {'value': ids}, 'limit': len(ids) + 10}}
-        data = lg.espn_request.league_get(params={'view': 'kona_player_info', 'scoringPeriodId': 0},
-                                          headers={'x-fantasy-filter': json.dumps(filt)})
+        data = {}
+        for params in ({'view': 'kona_player_info'}, {'view': 'kona_player_info', 'scoringPeriodId': 0}):
+            try:
+                data = lg.espn_request.league_get(params=params, headers={'x-fantasy-filter': json.dumps(filt)})
+                print(year, 'players ok with', params)
+                break
+            except Exception as e:
+                print(year, 'players failed with', params, e)
+        if not data:
+            try:
+                for chunk in range(0, len(ids), 50):
+                    f2 = {'players': {'filterIds': {'value': ids[chunk:chunk + 50]}, 'limit': 60}}
+                    part = lg.espn_request.league_get(params={'view': 'kona_player_info'},
+                                                      headers={'x-fantasy-filter': json.dumps(f2)})
+                    data.setdefault('players', []).extend(part.get('players', []))
+                print(year, 'players ok in chunks')
+            except Exception as e:
+                print(year, 'players failed in chunks', e)
         for pp in data.get('players', []):
             pl = pp.get('player', pp)
             pid = pl.get('id')
@@ -46,6 +69,7 @@ for year in range(2022, 2027):
                                  'ranks': pl.get('draftRanksByRankType'),
                                  'adp': (pl.get('ownership') or {}).get('averageDraftPosition'),
                                  'total': total, 'proj': proj}
+        print(year, 'weeks...')
         for w in range(1, lg.settings.reg_season_count + 1):
             games = []
             for m in lg.box_scores(week=w):

@@ -1,5 +1,5 @@
 name: One-off draft history dump
-# Temporary: renders the champion video with a stand-in champion. Posts nothing.
+# Temporary: dumps past drafts for an analysis. Posts nothing.
 on:
   push:
     branches: [matchup-check]
@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 15
     env:
       LEAGUE_ID: ${{ secrets.LEAGUE_ID }}
+      SWID: ${{ secrets.SWID }}
+      ESPN_S2: ${{ secrets.ESPN_S2 }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
