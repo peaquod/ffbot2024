@@ -600,6 +600,97 @@ def random_facts(h):
     return facts
 
 
+def playoff_facts(h, matchups):
+    """
+    Facts for the playoffs, only about teams still alive: ([facts about this week's matchups],
+    [facts about the teams in them]). Matchup facts use every meeting, regular season and playoffs.
+    """
+    games = [(y, w, a, sa, b, sb, False) for y, w, a, sa, b, sb in h.games] + \
+            [(y, w, a, sa, b, sb, True) for y, w, a, sa, b, sb in h.playoff_games]
+    when = lambda y, w, po: f"{'playoffs, ' if po else ''}Week {w}, {_y(y)}"
+    matchup, team, alive = [], [], []
+    for m in matchups:
+        if not m.away_team:
+            alive.append(h.team_key(m.home_team))
+            continue
+        ka, kb = h.team_key(m.home_team), h.team_key(m.away_team)
+        alive += [ka, kb]
+        na, nb = h.name(ka), h.name(kb)
+        met = sorted((g for g in games if {g[2], g[4]} == {ka, kb}), key=lambda g: (g[0], g[1]))
+        if not met:
+            matchup.append(f'{na} and {nb} have never played each other. This is their first meeting ever.')
+            continue
+
+        def result(g):
+            y, w, a, sa, b, sb, po = g
+            return (a, sa, b, sb) if sa >= sb else (b, sb, a, sa)
+        win, ws, lose, ls = result(met[-1])
+        matchup.append(f'The last time {na} and {nb} met, {h.name(win)} won {ws:.2f} - {ls:.2f} '
+                       f'({when(met[-1][0], met[-1][1], met[-1][6])}).')
+        big = max(met, key=lambda g: abs(g[3] - g[5]))
+        win, ws, lose, ls = result(big)
+        matchup.append(f'Biggest blowout between {na} and {nb}: {h.name(win)} won {ws:.2f} - {ls:.2f}, '
+                       f'by {ws - ls:.2f} ({when(big[0], big[1], big[6])}).')
+        decided = [g for g in met if g[3] != g[5]]
+        tie = next((g for g in met if g[3] == g[5]), None)
+        if tie:
+            matchup.append(f'{na} and {nb} once played to a tie, {tie[3]:.2f} - {tie[5]:.2f} '
+                           f'({when(tie[0], tie[1], tie[6])}).')
+        if len(met) >= 2 and decided:
+            close = min(decided, key=lambda g: abs(g[3] - g[5]))
+            matchup.append(f'The closest {na} vs {nb} game ever was decided by {abs(close[3] - close[5]):.2f} points '
+                           f'({when(close[0], close[1], close[6])}).')
+            high = max(met, key=lambda g: g[3] + g[5])
+            matchup.append(f'The highest-scoring {na} vs {nb} game: {high[3] + high[5]:.2f} combined points '
+                           f'({when(high[0], high[1], high[6])}).')
+            streak_winner, n = result(met[-1])[0], 0
+            for g in reversed(met):
+                if result(g)[0] != streak_winner or g[3] == g[5]:
+                    break
+                n += 1
+            if n >= 2:
+                other = kb if streak_winner == ka else ka
+                matchup.append(f'{h.name(streak_winner)} has won the last {n} meetings against {h.name(other)}.')
+
+    titles = {}
+    for y, k in h.champions():
+        titles.setdefault(k, []).append(y)
+    scores = h.team_scores()
+    best_w = h.streaks()[0]
+    seasons = h.season_records()
+    gacys = h.gacys()
+    for k in dict.fromkeys(alive):
+        n = h.name(k)
+        if titles.get(k):
+            yrs = titles[k]
+            team.append(f'{n} has won {len(yrs)} title{"s" if len(yrs) > 1 else ""} ({_years(yrs)}) '
+                        f'and is one win from {"another" if yrs else "a first"}.' if len(matchups) == 1 else
+                        f'{n} has won {len(yrs)} title{"s" if len(yrs) > 1 else ""} ({_years(yrs)}).')
+        else:
+            team.append(f'{n} is still chasing a first title' + (' and is one win away.' if len(matchups) == 1 else '.'))
+        mine = [r for r in scores if r[1] == k]
+        if mine:
+            top = max(mine)
+            team.append(f"{n}'s best score ever: {top[0]:.2f} (Week {top[5]}, {_y(top[4])}).")
+        mine = [r for r in seasons if r[1] == k]
+        if mine:
+            best = max(mine, key=lambda r: (_pct(r[2], r[3], r[4]), r[5]))
+            team.append(f"{n}'s best regular season: {_record(*best[2:5])} in {_y(best[0])}.")
+        if k in best_w and best_w[k][0] >= 4:
+            c, st, en = best_w[k]
+            team.append(f"{n}'s longest win streak: {c} games ({_span(st, en)}).")
+        if gacys.get(k):
+            team.append(f'{n} has earned {len(gacys[k])} Gacy{"s" if len(gacys[k]) > 1 else ""}.')
+    return matchup, team
+
+
+def pick_playoff_fact(h, matchups, seed):
+    """A fact about this week's playoff matchups, or failing that about a team still alive."""
+    matchup, team = playoff_facts(h, matchups)
+    pool = matchup or team
+    return _footnote(random.Random(seed).choice(pool), short=True) if pool else ''
+
+
 def pick_fact(h, seed):
     facts = random_facts(h)
     return _footnote(random.Random(seed).choice(facts), short=True) if facts else ''
@@ -616,8 +707,9 @@ def get_matchup_history(league, week=None, history=None):
     week = week or league.current_week
     box = league.box_scores(week=week)
     if any(getattr(m, 'is_playoff', False) for m in box):
-        text = _playoff_history(league, h, [m for m in box if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET'])
-        fact = pick_fact(h, f'{league.year}-{week}')
+        bracket = [m for m in box if getattr(m, 'matchup_type', '') == 'WINNERS_BRACKET']
+        text = _playoff_history(league, h, bracket)
+        fact = pick_playoff_fact(h, bracket, f'{league.year}-{week}')
         return _footnote(text + (f'\n\n🎲 Did you know?\n  • {fact}' if fact else ''))
     lines = ['📜 ALL-TIME SERIES']
     for m in box:

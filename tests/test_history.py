@@ -190,3 +190,18 @@ def test_gacys_in_history_report_and_facts(tmp_path, monkeypatch):
     facts = history.random_facts(h)
     assert 'Bob has earned 2 Gacys. Check the lineup!' in facts
     assert 'Eve earned a Gacy in Week 5, 2026: a missing person cost them the game.' in facts
+
+
+def test_playoff_fact_is_about_the_teams_still_alive():
+    from types import SimpleNamespace as NS
+    league = current_league([], 1)
+    h = history.History(league, seasons=history_seasons(), current_weeks=0)
+    t = {team.team_id: team for team in league.teams}
+    final = [NS(home_team=t[1], away_team=t[2], matchup_type='WINNERS_BRACKET')]
+    matchup, team = history.playoff_facts(h, final)
+    names = {h.name(h.team_key(t[1])), h.name(h.team_key(t[2]))}
+    others = {h.name(h.team_key(x)) for x in league.teams} - names
+    assert matchup and all(any(n in f for n in names) for f in matchup + team)
+    assert not any(o in f for f in matchup + team for o in others)
+    fact = history.pick_playoff_fact(h, final, 'seed')
+    assert fact in [history._footnote(f, short=True) for f in matchup]          # a matchup fact first
