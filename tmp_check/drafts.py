@@ -35,39 +35,32 @@ for year in range(2022, 2027):
                                'keeper': p.keeper_status})
         ids = [p['playerId'] for p in y['draft']]
         filt = {'players': {'filterIds': {'value': ids}, 'limit': len(ids) + 10}}
-        data = {}
-        for params in ({'view': 'kona_player_info'}, {'view': 'kona_player_info', 'scoringPeriodId': 0}):
+        data = {'players': []}
+        for chunk in range(0, len(ids), 40):
             try:
-                data = lg.espn_request.league_get(params=params, headers={'x-fantasy-filter': json.dumps(filt)})
-                print(year, 'players ok with', params)
-                break
+                part = lg.espn_request.get_player_card(ids[chunk:chunk + 40], lg.finalScoringPeriod)
+                data['players'].extend(part.get('players', []))
             except Exception as e:
-                print(year, 'players failed with', params, e)
-        if not data:
-            try:
-                for chunk in range(0, len(ids), 50):
-                    f2 = {'players': {'filterIds': {'value': ids[chunk:chunk + 50]}, 'limit': 60}}
-                    part = lg.espn_request.league_get(params={'view': 'kona_player_info'},
-                                                      headers={'x-fantasy-filter': json.dumps(f2)})
-                    data.setdefault('players', []).extend(part.get('players', []))
-                print(year, 'players ok in chunks')
-            except Exception as e:
-                print(year, 'players failed in chunks', e)
+                print(year, 'player card failed', e)
+        if data['players']:
+            first = data['players'][0]
+            y['sample_keys'] = {'top': list(first), 'player': list(first.get('player', {}))}
+            print(year, 'player cards', len(data['players']), y['sample_keys'])
         for pp in data.get('players', []):
             pl = pp.get('player', pp)
             pid = pl.get('id')
             total = None
             for st in pl.get('stats', []):
-                if st.get('seasonId') == year and st.get('scoringPeriodId') == 0 and st.get('statSourceId') == 0 \
-                        and st.get('statSplitTypeId') == 0:
+                if st.get('seasonId') == year and st.get('statSourceId') == 0 and st.get('statSplitTypeId') == 0:
                     total = st.get('appliedTotal')
             proj = None
             for st in pl.get('stats', []):
-                if st.get('seasonId') == year and st.get('scoringPeriodId') == 0 and st.get('statSourceId') == 1:
+                if st.get('seasonId') == year and st.get('statSourceId') == 1 and st.get('statSplitTypeId') == 0:
                     proj = st.get('appliedTotal')
             y['players'][pid] = {'name': pl.get('fullName'), 'pos': pl.get('defaultPositionId'),
-                                 'ranks': pl.get('draftRanksByRankType'),
-                                 'adp': (pl.get('ownership') or {}).get('averageDraftPosition'),
+                                 'ranks': pl.get('draftRanksByRankType') or pp.get('draftRanksByRankType'),
+                                 'adp': (pl.get('ownership') or pp.get('ownership') or {}).get('averageDraftPosition'),
+                                 'rating': pp.get('ratings'),
                                  'total': total, 'proj': proj}
         print(year, 'weeks...')
         for w in range(1, lg.settings.reg_season_count + 1):
